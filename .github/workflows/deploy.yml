@@ -6,7 +6,7 @@ on:
   workflow_dispatch:        # 可在 Actions 頁面手動執行
   push:
     branches: [main]
-    paths-ignore: ['public/data.json']
+    paths-ignore: ['public/data.json', 'public/bnb/data.json']
 
 permissions:
   contents: write
@@ -27,12 +27,14 @@ jobs:
           node-version: 22
       - name: 下載最新資料並產生 data.json
         run: node build-site.js --refresh
+      - name: 更新金質好客民宿資料
+        run: node build-bnb.js
       # 把資料存回儲存庫：留下每日紀錄，也讓 GitHub 不會因 60 天沒動靜而停用排程
       - name: 存回 data.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data.json
+          git add public/data.json public/bnb/data.json
           git diff --cached --quiet || git commit -m "更新活動資料 $(TZ=Asia/Taipei date +%F)"
           git push
       - uses: actions/configure-pages@v5
