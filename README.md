@@ -11,6 +11,15 @@
 - 得獎名單與對應的觀光署旅宿 ID：`data/golden-bnb-2026.json`（下一屆名單出爐時改這個檔）
 - `node build-bnb.js` 從觀光署旅宿開放資料抓最新地址電話，輸出 `public/bnb/data.json`，每日排程會一起更新
 
+## 新增其他查詢頁
+
+網站最上方的「本站查詢工具」卡片和 sitemap 都從 `public/tools.json` 產生。新增查詢頁時：
+
+1. 在 `public/<資料夾>/index.html` 做新頁面，`<header>` 前放 `<nav class="hub" id="hub" aria-label="本站查詢工具"></nav>`，`</body>` 前放 `<script src="/hub.js" defer></script>`
+2. 在 `public/tools.json` 加一筆（path、icon、title、desc、changefreq）
+
+所有頁面的導覽卡片和網站地圖就會自動多出這一頁。
+
 ## 需求
 
 - [Node.js](https://nodejs.org/) 18 以上（不需安裝任何套件）
