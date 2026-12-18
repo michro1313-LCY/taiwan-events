@@ -7,7 +7,8 @@
   :root { --bg: #151514; --card: #201f1d; --fg: #ecebe6; --mute: #a3a29b; --line: #34332f;
     --brand: #0d4744; --acc: #5cc2bb; --k-tour: #6eb0e8; --k-culture: #cf9be3; --k-rel: #f0936d; }
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { overflow-x: clip; }
 body { margin: 0; background: var(--bg); color: var(--fg);
   font: 15px/1.55 system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
 a { color: var(--acc); }
@@ -33,8 +34,8 @@ input[type=search] { flex: 1 1 260px; }
 .chk { align-self: center; white-space: nowrap; }
 .meta { color: var(--mute); font-size: 13px; margin-top: 6px; }
 
-.list { display: grid; gap: 10px; padding-top: 14px; padding-bottom: 8px; }
-.ev { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--k); border-radius: 12px;
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 14px; padding-bottom: 8px; }
+.ev { cursor: pointer; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--k); border-radius: 12px;
   padding: 12px 14px; display: flex; gap: 14px; }
 .ev[data-k="觀光"] { --k: var(--k-tour); } .ev[data-k="文化"] { --k: var(--k-culture); } .ev[data-k="宗教"] { --k: var(--k-rel); }
 .ev img { width: 112px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; background: var(--line); }
@@ -57,11 +58,22 @@ input[type=search] { flex: 1 1 260px; }
 .foot p { margin: 0 0 8px; }
 .foot #sites a { margin-right: 8px; white-space: nowrap; }
 
+/* 點卡片展開完整說明與地址 */
+.ev.open p { -webkit-line-clamp: unset; display: block; }
+.ev.open .tag { white-space: normal; }
+.ev .hint { color: var(--acc); font-size: 12px; margin-top: 4px; }
+.ev.open .hint { display: none; }
+
 @media (max-width: 560px) {
+  .filters-in { display: grid; grid-template-columns: 1.3fr 1fr 1fr; }
+  .filters-in input[type=search] { grid-column: 1 / -1; }
+  .filters-in .chk { grid-column: 1 / -1; }
+  .ev { padding: 12px; gap: 10px; }
+  .tag { white-space: normal; border-radius: 8px; }
+  .ev p { -webkit-line-clamp: 3; }
   .top h1 { font-size: 19px; }
   .sub { display: none; }
   .badge img { width: 40px; height: 40px; }
   .badge span { font-size: 11px; padding: 3px 9px; }
   .ev img { width: 76px; height: 76px; }
-  .filters-in select { flex: 1 1 30%; }
 }

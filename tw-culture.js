@@ -81,7 +81,7 @@ function simplify(e) {
     org,
     url: e.sourceWebPromote || e.webSales || '',
     image: e.imageUrl || '',
-    desc: (e.descriptionFilterHtml || '').replace(/\s+/g, ' ').trim().slice(0, 300),
+    desc: (e.descriptionFilterHtml || '').replace(/\s+/g, ' ').trim().slice(0, 500),
   };
   const byCity = {};
   for (const s of e.showInfo || []) {

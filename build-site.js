@@ -61,7 +61,7 @@ const SITE_URL = process.env.SITE_URL || 'https://michro1313-lcy.github.io/taiwa
       free: e.free ? 1 : 0,
       url: e.url,
       image: e.image,
-      desc: /^[無.\-－]?$/.test((e.desc || '').trim()) ? '' : e.desc.slice(0, 200),
+      desc: /^[無.\-－]?$/.test((e.desc || '').trim()) ? '' : e.desc.slice(0, 500),
     };
     if (e.k !== '宗教' && religion.isReligious(e)) r.rel = 1; // 觀光／文化活動中與宗教相關的，也列在宗教分頁
     if (e.price) r.price = String(e.price).slice(0, 80);

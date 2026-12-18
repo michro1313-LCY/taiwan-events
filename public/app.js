@@ -79,7 +79,7 @@
     const desc = e.k === '宗教' ? '' : e.desc;
     return `<article class="ev" data-k="${h(e.k)}">${img ? `<img loading="lazy" src="${h(img)}" alt="" referrerpolicy="no-referrer">` : ''}` +
       `<div class="body"><div class="d">${h(date)}${now}</div><h2>${name}</h2><div class="tags">${tags}</div>` +
-      (desc ? `<p>${h(desc)}</p>` : '') + '</div></article>';
+      (desc ? `<p>${h(desc)}</p>` + (desc.length > 60 ? '<div class="hint">點一下看完整說明</div>' : '') : '') + '</div></article>';
   }
 
   function more() {
@@ -130,7 +130,7 @@
     load();
     const cityCount = {};
     DATA.items.forEach((e) => { cityCount[e.city] = (cityCount[e.city] || 0) + 1; });
-    Object.keys(DATA.sites).forEach((c) => $('city').add(new Option(`${c}（${cityCount[c] || 0}）`, c)));
+    Object.keys(DATA.sites).forEach((c) => $('city').add(new Option(`${c} ${cityCount[c] || 0}`, c)));
     $('q').value = st.q; $('city').value = st.city; $('when').value = st.when; $('free').checked = st.free;
     setTab(st.tab);
 
@@ -141,6 +141,7 @@
     $('cat').addEventListener('change', () => { st.cat = $('cat').value; apply(); });
     $('free').addEventListener('change', () => { st.free = $('free').checked; apply(); });
     $('more').addEventListener('click', more);
+    $('list').addEventListener('click', (ev) => { if (ev.target.closest('a')) return; const c = ev.target.closest('.ev'); if (c) c.classList.toggle('open'); });
     $('list').addEventListener('error', (ev) => { if (ev.target.tagName === 'IMG') ev.target.remove(); }, true);
     $('tabs').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) { setTab(b.dataset.tab); apply(); } });
 
