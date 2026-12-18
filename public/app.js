@@ -8,6 +8,16 @@
   const TODAY = window.PREVIEW_TODAY || new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
   const addDays = (iso, d) => new Date(Date.parse(iso) + d * 864e5).toISOString().slice(0, 10);
   const KIND = { 觀光: '觀光活動', 文化: '藝文展演', 宗教: '廟會慶典' };
+  // 分享連結：網址帶上活動名稱，朋友點開就直接看到這筆活動
+  const share = (q, tab) => {
+    const u = new URL(location.origin + location.pathname);
+    if (tab) u.searchParams.set('tab', tab);
+    u.searchParams.set('q', q);
+    const url = encodeURIComponent(u.href);
+    return '<div class="share">' +
+      `<a href="https://www.facebook.com/sharer/sharer.php?u=${url}" target="_blank" rel="noopener" aria-label="分享到 Facebook">分享到 FB</a>` +
+      `<a href="https://social-plugins.line.me/lineit/share?url=${url}" target="_blank" rel="noopener" aria-label="分享到 LINE">分享到 LINE</a></div>`;
+  };
 
   let DATA = null, rows = [], shown = 0;
   const st = { tab: '', q: '', city: '', when: '', cat: '', free: false };
@@ -79,7 +89,8 @@
     const desc = e.k === '宗教' ? '' : e.desc;
     return `<article class="ev" data-k="${h(e.k)}">${img ? `<img loading="lazy" src="${h(img)}" alt="" referrerpolicy="no-referrer">` : ''}` +
       `<div class="body"><div class="d">${h(date)}${now}</div><h2>${name}</h2><div class="tags">${tags}</div>` +
-      (desc ? `<p>${h(desc)}</p>` + (desc.length > 60 ? '<div class="hint">點一下看完整說明</div>' : '') : '') + '</div></article>';
+      (desc ? `<p>${h(desc)}</p>` + (desc.length > 60 ? '<div class="hint">點一下看完整說明</div>' : '') : '') +
+      share(title, e.k === '宗教' ? '宗教' : '') + '</div></article>';
   }
 
   function more() {

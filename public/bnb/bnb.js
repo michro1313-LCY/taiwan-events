@@ -6,6 +6,8 @@
   const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '');
   const money = (v) => v.toLocaleString('zh-TW');
   const telHref = (t) => 'tel:' + t.replace(/[^\d+#]/g, '').replace('#', ',');
+  // 分享連結：網址帶上民宿名稱，朋友點開就直接看到這家
+  const shareUrl = (name) => { const u = new URL(location.origin + location.pathname); u.searchParams.set('q', name); return encodeURIComponent(u.href); };
   let DATA = null;
   const st = { t: '', q: '', city: '' };
 
@@ -30,7 +32,9 @@
     const desc = e.desc ? `<p title="點一下看完整介紹">${h(e.desc)}</p>` + (e.desc.length > 60 ? '<div class="hint">點介紹看全文</div>' : '') : '';
     const acts = `<div class="acts"><a href="${h(nav)}" target="_blank" rel="noopener">🧭 導航</a>` +
       (web ? `<a href="${h(web)}" target="_blank" rel="noopener">🌐 官網</a>` : '') +
-      `<a href="https://www.google.com/search?q=${encodeURIComponent(e.name + ' ' + (e.city || ''))}" target="_blank" rel="noopener">🔎 搜尋評價</a></div>`;
+      `<a href="https://www.google.com/search?q=${encodeURIComponent(e.name + ' ' + (e.city || ''))}" target="_blank" rel="noopener">🔎 搜尋評價</a>` +
+      `<a class="fb" href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl(e.name)}" target="_blank" rel="noopener">分享到 FB</a>` +
+      `<a class="line" href="https://social-plugins.line.me/lineit/share?url=${shareUrl(e.name)}" target="_blank" rel="noopener">分享到 LINE</a></div>`;
     const title = web ? `<a href="${h(web)}" target="_blank" rel="noopener">${h(e.name)}</a>` : h(e.name);
     return `<article class="ev" data-t="${h(e.theme)}">${img ? `<img loading="lazy" src="${h(img)}" alt="" referrerpolicy="no-referrer">` : ''}` +
       `<div class="body"><h2>${title}</h2><div class="tags">${tags}</div>${info}${desc}${acts}` +

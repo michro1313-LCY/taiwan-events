@@ -96,3 +96,13 @@ input[type=search] { flex: 1 1 260px; }
   .hub-c small { display: none; }
   .hub-c b { font-size: 13px; }
 }
+
+/* Facebook 追蹤與分享 */
+.fb-logo { width: 24px; height: 24px; border-radius: 50%; background: #1877f2; color: #fff; font: 700 17px/24px Arial, sans-serif; text-align: center; }
+.hub-c.hub-fb { flex: 0 1 260px; }
+.fb-follow { display: inline-block; background: #1877f2; color: #fff !important; font-weight: 700; text-decoration: none; padding: 6px 14px; border-radius: 99px; }
+.share { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.share a, .acts a.fb, .acts a.line { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; text-decoration: none; color: #fff !important; border: 0 !important; }
+.share a:first-child, .acts a.fb { background: #1877f2 !important; }
+.share a:last-child, .acts a.line { background: #06c755 !important; }
+@media (max-width: 560px) { .hub-c.hub-fb { flex: 1 1 100%; } }
