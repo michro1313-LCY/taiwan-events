@@ -1,0 +1,15 @@
+.ev[data-t="自然生態"] { --k: #2e8b57; } .ev[data-t="特色建築"] { --k: #2a5d8f; } .ev[data-t="文化漫遊"] { --k: #9a4a2a; }
+.ev[data-t="親子寵物"] { --k: #b07d12; } .ev[data-t="美食饗宴"] { --k: #c0532b; }
+@media (prefers-color-scheme: dark) {
+  .ev[data-t="自然生態"] { --k: #6fcf97; } .ev[data-t="特色建築"] { --k: #7fb2e5; } .ev[data-t="文化漫遊"] { --k: #e59a78; }
+  .ev[data-t="親子寵物"] { --k: #e8c15a; } .ev[data-t="美食饗宴"] { --k: #f0936d; }
+}
+.ev { cursor: default; }
+.ev .info { margin: 6px 0 0; font-size: 14px; display: grid; gap: 2px; }
+.ev .info a { text-decoration: none; } .ev .info a:hover { text-decoration: underline; }
+.ev .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ev .acts a { font-size: 13px; font-weight: 600; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; text-decoration: none; color: var(--acc); background: var(--card); }
+.ev p { cursor: pointer; }
+.intro { max-width: 1040px; margin: 12px auto 0; padding: 0 16px; color: var(--mute); font-size: 14px; }
+.intro:empty { display: none; }
+.foot-in a { white-space: nowrap; }

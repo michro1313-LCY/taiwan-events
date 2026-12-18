@@ -25,6 +25,8 @@ a { color: var(--acc); }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .tabs button { font: inherit; font-weight: 600; color: var(--brand-fg); opacity: .78; background: none; border: 0;
   padding: 10px 14px; border-radius: 10px 10px 0 0; cursor: pointer; white-space: nowrap; }
+.tabs .tablink { font-weight: 600; color: var(--brand-fg); padding: 10px 14px; white-space: nowrap; text-decoration: none; margin-left: auto; }
+.tabs .tablink:hover { text-decoration: underline; }
 .tabs button[aria-selected="true"] { opacity: 1; background: var(--bg); color: var(--fg); }
 
 .filters { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 0 8px; }

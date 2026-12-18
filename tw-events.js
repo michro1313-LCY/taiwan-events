@@ -282,7 +282,7 @@ function output(list, o, updated) {
   else printText(list, o, updated);
 }
 
-module.exports = { CITIES, CITY_SITES, CACHE_DIR, norm, day, parseArgs, download, filter, output, loadEvents, simplify };
+module.exports = { CITIES, CITY_SITES, CACHE_DIR, norm, day, parseArgs, download, unzipEntry, filter, output, loadEvents, simplify };
 
 // ---------- 主程式 ----------
 if (require.main === module) {
