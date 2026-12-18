@@ -16,7 +16,7 @@ const culture = require('./tw-culture.js');
 const religion = require('./tw-religion.js');
 
 const OUT = path.join(__dirname, 'public', 'data.json');
-const SITE_URL = process.env.SITE_URL || 'https://michro1313-lcy.github.io/taiwan-events/';
+const SITE_URL = process.env.SITE_URL || 'https://michaeltravel.net/';
 
 (async () => {
   const o = tour.parseArgs(process.argv.slice(2));
