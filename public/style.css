@@ -1,0 +1,67 @@
+:root {
+  --bg: #f6f5f0; --card: #fff; --fg: #1d1d1b; --mute: #67665f; --line: #e3e1d9;
+  --brand: #0b5e5a; --brand-fg: #fff; --acc: #0b6e69;
+  --k-tour: #1f6fb2; --k-culture: #9a4fb5; --k-rel: #c0532b;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151514; --card: #201f1d; --fg: #ecebe6; --mute: #a3a29b; --line: #34332f;
+    --brand: #0d4744; --acc: #5cc2bb; --k-tour: #6eb0e8; --k-culture: #cf9be3; --k-rel: #f0936d; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.55 system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+a { color: var(--acc); }
+
+.top { background: var(--brand); color: var(--brand-fg); }
+.top-in, .tabs, .filters-in, .meta, .list, .foot-in { max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.top-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 10px; }
+.top h1 { margin: 0; font-size: 22px; letter-spacing: .02em; }
+.sub { margin: 2px 0 0; opacity: .85; font-size: 13px; }
+.badge { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; flex: none; }
+.badge img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; display: block; }
+.badge span { background: #fff; color: #141413; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { font: inherit; font-weight: 600; color: var(--brand-fg); opacity: .78; background: none; border: 0;
+  padding: 10px 14px; border-radius: 10px 10px 0 0; cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { opacity: 1; background: var(--bg); color: var(--fg); }
+
+.filters { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 0 8px; }
+.filters-in { display: flex; flex-wrap: wrap; gap: 8px; }
+input[type=search], select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); min-width: 0; }
+input[type=search] { flex: 1 1 260px; }
+.chk { align-self: center; white-space: nowrap; }
+.meta { color: var(--mute); font-size: 13px; margin-top: 6px; }
+
+.list { display: grid; gap: 10px; padding-top: 14px; padding-bottom: 8px; }
+.ev { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--k); border-radius: 12px;
+  padding: 12px 14px; display: flex; gap: 14px; }
+.ev[data-k="觀光"] { --k: var(--k-tour); } .ev[data-k="文化"] { --k: var(--k-culture); } .ev[data-k="宗教"] { --k: var(--k-rel); }
+.ev img { width: 112px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; background: var(--line); }
+.ev .body { min-width: 0; flex: 1; }
+.ev .d { color: var(--k); font-weight: 700; font-size: 13px; }
+.ev .d .now { background: var(--k); color: #fff; border-radius: 99px; padding: 0 7px; margin-left: 6px; font-size: 12px; }
+.ev h2 { margin: 2px 0 4px; font-size: 16px; line-height: 1.4; }
+.ev h2 a { color: inherit; text-decoration: none; } .ev h2 a:hover { text-decoration: underline; }
+.ev p { margin: 4px 0 0; color: var(--mute); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: 12px; border: 1px solid var(--line); border-radius: 99px; padding: 0 8px; color: var(--mute); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag.k { border-color: var(--k); color: var(--k); }
+.tag.free { border-color: var(--acc); color: var(--acc); }
+.empty { text-align: center; color: var(--mute); padding: 40px 0; }
+
+.more-wrap { text-align: center; padding: 8px 0 28px; }
+.more { font: inherit; font-weight: 600; padding: 10px 28px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+
+.foot { border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; padding: 18px 0 32px; }
+.foot p { margin: 0 0 8px; }
+.foot #sites a { margin-right: 8px; white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .top h1 { font-size: 19px; }
+  .sub { display: none; }
+  .badge img { width: 40px; height: 40px; }
+  .badge span { font-size: 11px; padding: 3px 9px; }
+  .ev img { width: 76px; height: 76px; }
+  .filters-in select { flex: 1 1 30%; }
+}

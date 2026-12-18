@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台灣各縣市活動快查｜Michael的台灣旅遊攻略</title>
+<meta name="description" content="一次查遍台灣 22 縣市的觀光活動、藝文展演與廟會慶典，依縣市、日期、類別、免費篩選，每天自動更新。">
+<link rel="icon" href="avatar.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="title">
+      <h1>台灣各縣市活動快查</h1>
+      <p class="sub">觀光活動・藝文展演・廟會慶典，每天自動更新</p>
+    </div>
+    <a class="badge" href="./" aria-label="Michael的台灣旅遊攻略 首頁">
+      <img src="avatar.png" alt="Michael 頭像" width="48" height="48">
+      <span>Michael的台灣旅遊攻略</span>
+    </a>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-tab="">全部</button>
+    <button role="tab" data-tab="觀光">觀光活動</button>
+    <button role="tab" data-tab="文化">藝文展演</button>
+    <button role="tab" data-tab="宗教">廟會慶典</button>
+  </nav>
+</header>
+
+<section class="filters" aria-label="篩選">
+  <div class="filters-in">
+    <input type="search" id="q" placeholder="搜尋活動、地點、寺廟…（例：媽祖、煙火、親子）" autocomplete="off">
+    <select id="city" aria-label="縣市"><option value="">全部縣市</option></select>
+    <select id="when" aria-label="日期">
+      <option value="">未來全部</option>
+      <option value="today">今天</option>
+      <option value="weekend">這個週末</option>
+      <option value="7">7 天內</option>
+      <option value="30">30 天內</option>
+    </select>
+    <select id="cat" aria-label="類別"><option value="">全部類別</option></select>
+    <label class="chk"><input type="checkbox" id="free"> 只看免費</label>
+  </div>
+  <div class="meta" id="meta" aria-live="polite">載入中…</div>
+</section>
+
+<main id="list" class="list"></main>
+<div class="more-wrap"><button id="more" class="more" hidden>顯示更多</button></div>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p id="sources"></p>
+    <p>活動資訊以主辦單位公告為準，出發前請再確認時間與地點。寺廟慶典由農曆換算國曆，實際辦理日期依各寺廟公告。</p>
+    <p>查不到的活動，可到各縣市官方觀光網站查詢：<span id="sites"></span></p>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

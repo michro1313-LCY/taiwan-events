@@ -1,0 +1,50 @@
+name: 每日更新並部署網站
+
+on:
+  schedule:
+    - cron: '0 21 * * *'   # 每天台灣時間早上 5:00
+  workflow_dispatch:        # 可在 Actions 頁面手動執行
+  push:
+    branches: [main]
+    paths-ignore: ['public/data.json']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: 下載最新資料並產生 data.json
+        run: node build-site.js --refresh
+      # 把資料存回儲存庫：留下每日紀錄，也讓 GitHub 不會因 60 天沒動靜而停用排程
+      - name: 存回 data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data.json
+          git diff --cached --quiet || git commit -m "更新活動資料 $(TZ=Asia/Taipei date +%F)"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
