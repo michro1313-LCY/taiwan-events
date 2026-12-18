@@ -20,6 +20,10 @@
 
 所有頁面的導覽卡片和網站地圖就會自動多出這一頁。
 
+### 鐵道與不開車旅遊攻略（/guides/）
+
+從舊站 [taiwan-travel-guide](https://github.com/michro1313-LCY/taiwan-travel-guide) 搬來的 17 篇走讀攻略。內容在 `data/guides.json`，海報圖在 `public/guides/img/`。新增或修改攻略後執行 `node build-guides.js`，會重新產生 `public/guides/` 的清單頁和每篇攻略頁（`rail: true` 的攻略會出現在「鐵道車站」分類）。每天的自動部署也會重跑一次。
+
 ## 需求
 
 - [Node.js](https://nodejs.org/) 18 以上（不需安裝任何套件）

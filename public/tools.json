@@ -12,5 +12,12 @@
     "title": "金質好客民宿快查",
     "desc": "2026 年 80 家得獎民宿的地址、電話與介紹",
     "changefreq": "weekly"
+  },
+  {
+    "path": "/guides/",
+    "icon": "🚂",
+    "title": "鐵道與不開車旅遊攻略",
+    "desc": "17 篇搭火車就能去的走讀路線：車站、老街、一日遊",
+    "changefreq": "monthly"
   }
 ]
