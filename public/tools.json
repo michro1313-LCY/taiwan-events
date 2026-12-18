@@ -1,0 +1,16 @@
+[
+  {
+    "path": "/",
+    "icon": "📅",
+    "title": "各縣市活動快查",
+    "desc": "觀光活動・藝文展演・廟會慶典，每天更新",
+    "changefreq": "daily"
+  },
+  {
+    "path": "/bnb/",
+    "icon": "🏨",
+    "title": "金質好客民宿快查",
+    "desc": "2026 年 80 家得獎民宿的地址、電話與介紹",
+    "changefreq": "weekly"
+  }
+]
