@@ -88,6 +88,7 @@ const SITE_URL = process.env.SITE_URL || 'https://michaeltravel.net/';
   const gFile = path.join(__dirname, 'data', 'guides.json');
   const pages = tools.map((t) => ({ path: t.path, changefreq: t.changefreq }));
   if (fs.existsSync(gFile)) JSON.parse(fs.readFileSync(gFile, 'utf8')).forEach((g) => pages.push({ path: `/guides/${g.id}/`, changefreq: 'monthly' }));
+  if (fs.existsSync(path.join(__dirname, 'data', 'posters.json'))) pages.push({ path: '/guides/posters/', changefreq: 'weekly' });
   const urls = pages.map((t) => `<url><loc>${new URL(t.path, SITE_URL).href}</loc><lastmod>${today}</lastmod><changefreq>${t.changefreq || 'weekly'}</changefreq></url>`).join('');
   fs.writeFileSync(path.join(path.dirname(OUT), 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`);

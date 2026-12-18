@@ -11,6 +11,11 @@ const SITE_URL = 'https://michaeltravel.net';
 const ROOT = __dirname;
 const OUT = path.join(ROOT, 'public', 'guides');
 const guides = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'guides.json'), 'utf8'));
+// Michael 以前做的旅遊海報：data/posters.json，圖檔在 public/guides/posters/img/（<id>.webp 大圖、<id>-s.webp 縮圖）
+const posters = fs.existsSync(path.join(ROOT, 'data', 'posters.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'posters.json'), 'utf8')) : [];
+const postersOf = (id) => posters.filter((p) => p.guide === id);
+const PCATS = ['鐵道', '寺廟美食', '一日遊', '多日行程', '交通資訊'];
+const PICON = { 鐵道: '🚂', 寺廟美食: '🏮', 一日遊: '🌿', 多日行程: '🧳', 交通資訊: '🚌' };
 
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const city = (g) => g.location.split('·')[0].trim();
@@ -80,7 +85,8 @@ const foot = (back) => `
 const cities = [...new Set(guides.map(city))];
 const cards = guides.map((g) => {
   const img = g.image ? `<img src="${h(g.image)}" alt="" loading="lazy" width="112" height="140">` : '<span class="noimg" aria-hidden="true">🚉</span>';
-  const tags = [g.type, g.duration, usesRail(g) ? '搭火車可到' : ''].filter(Boolean).map((t) => `<span class="tag">${h(t)}</span>`).join('');
+  const np = postersOf(g.id).length;
+  const tags = [g.type, g.duration, usesRail(g) ? '搭火車可到' : '', np ? `🖼 ${np} 張海報` : ''].filter(Boolean).map((t) => `<span class="tag">${h(t)}</span>`).join('');
   const search = [g.title, g.location, g.type, g.intro, ...g.stops.map((s) => s[0])].join(' ');
   return `<a class="ev gd" href="${h(g.id)}/" data-c="${h(cats(g).join(' '))}" data-city="${h(city(g))}" data-s="${h(search)}">
   ${img}<div class="body"><div class="d">📍 ${h(g.location)}</div><h2>${h(g.title)}</h2><div class="tags">${tags}</div><p>${h(g.intro)}</p></div></a>`;
@@ -93,7 +99,7 @@ const listHtml = head({
   image: `${SITE_URL}/og.png`,
   css: '/guides/guides.css',
 }) + top('鐵道與不開車旅遊攻略', `${guides.length} 篇搭火車、捷運就能去的走讀路線，附交通、行程順序與查證來源`,
-  `\n  <nav class="tabs" id="tabs" role="tablist">${CHIPS.map(([v, t], i) => `<button type="button" role="tab" data-v="${v}" aria-selected="${i === 0}">${t}</button>`).join('')}</nav>`) + `
+  `\n  <nav class="tabs" id="tabs" role="tablist">${CHIPS.map(([v, t], i) => `<button type="button" role="tab" data-v="${v}" aria-selected="${i === 0}">${t}</button>`).join('')}${posters.length ? `<a class="tab-link" href="posters/">🖼 海報牆（${posters.length}）</a>` : ''}</nav>`) + `
 <section class="filters" aria-label="篩選">
   <div class="filters-in">
     <input type="search" id="q" placeholder="搜尋地點、車站、景點…（例：平溪、媽祖、老街）" autocomplete="off">
@@ -101,6 +107,7 @@ const listHtml = head({
   </div>
   <div class="meta" id="meta" aria-live="polite">共 ${guides.length} 篇攻略</div>
 </section>
+${posters.length ? `<a class="wall-cta" href="posters/"><span>🖼</span><span><b>Michael 的旅遊海報牆</b><small>${posters.length} 張鐵道、寺廟美食、一日遊與多日行程海報，點開看大圖</small></span><span class="go">看海報 →</span></a>` : ''}
 <main id="list" class="list grid">
 ${cards}
 <p class="empty" id="empty" hidden>找不到符合的攻略，換個關鍵字試試。</p>
@@ -161,6 +168,10 @@ for (const g of guides) {
 ${stops}
     </ol>
   </section>
+  ${postersOf(g.id).length ? `<section>
+    <h2>相關海報</h2>
+    <div class="wall mini">${postersOf(g.id).map((p) => `<a class="pc" href="../posters/?p=${p.id}"><img src="../posters/img/${p.id}-s.webp" alt="${h(p.title)}" loading="lazy" width="360" height="${Math.round(p.h * 360 / p.w)}"><span>${h(p.series ? p.series + '・' : '')}${h(p.title)}</span></a>`).join('')}</div>
+  </section>` : ''}
   <section class="box note">
     <h2>查證說明</h2>
     <p>${h(g.note)}</p>
@@ -177,4 +188,69 @@ ${stops}
   fs.mkdirSync(path.join(OUT, g.id), { recursive: true });
   fs.writeFileSync(path.join(OUT, g.id, 'index.html'), html);
 }
-console.log(`已輸出 public/guides/：清單 + ${guides.length} 篇攻略`);
+
+// ── 海報牆 ──
+if (posters.length) {
+  const gById = Object.fromEntries(guides.map((g) => [g.id, g]));
+  const pcities = [...new Set(posters.map((p) => p.place.split(/[·・]/)[0].trim()))];
+  const items = posters.map((p) => `<a class="pc" id="p-${p.id}" href="img/${p.id}.webp" data-id="${p.id}" data-c="${h(p.cat)}" data-city="${h(p.place.split(/[·・]/)[0].trim())}" data-s="${h([p.title, p.place, p.series, p.cat].join(' '))}">
+  <img src="img/${p.id}-s.webp" alt="${h(p.title)}" loading="lazy" width="360" height="${Math.round(p.h * 360 / p.w)}">
+  <span>${p.series ? `<small>${h(p.series)}</small>` : ''}${h(p.title)}</span><em>${PICON[p.cat] || ''} ${h(p.place)}</em></a>`).join('\n');
+  const data = Object.fromEntries(posters.map((p) => [p.id, { t: (p.series ? p.series + '｜' : '') + p.title, pl: p.place, g: p.guide && gById[p.guide] ? [p.guide, gById[p.guide].title] : null }]));
+  const html = head({ title: 'Michael 的旅遊海報牆', desc: `${posters.length} 張 Michael 親手整理的台灣旅遊海報：鐵道、寺廟美食散步、一日遊、三天兩夜行程與交通資訊，點開看大圖。`, url: `${SITE_URL}/guides/posters/`, image: `${SITE_URL}/og.png`, css: '/guides/guides.css' })
+    + top('Michael 的旅遊海報牆', `${posters.length} 張鐵道、寺廟美食、一日遊與多日行程海報，點開看大圖`,
+      `\n  <nav class="tabs" id="tabs" role="tablist"><a class="tab-link" href="../">← 旅遊攻略</a>${[['', '全部'], ...PCATS.map((c) => [c, PICON[c] + ' ' + c])].map(([v, t], i) => `<button type="button" role="tab" data-v="${v}" aria-selected="${i === 0}">${t}</button>`).join('')}</nav>`) + `
+<section class="filters" aria-label="篩選">
+  <div class="filters-in">
+    <input type="search" id="q" placeholder="搜尋海報：地點、寺廟、車站…（例：媽祖、平溪、花蓮）" autocomplete="off">
+    <select id="city" aria-label="地區"><option value="">全部地區</option>${pcities.map((c) => `<option>${h(c)}</option>`).join('')}</select>
+  </div>
+  <div class="meta" id="meta" aria-live="polite">共 ${posters.length} 張海報</div>
+</section>
+<main class="wall" id="list">
+${items}
+<p class="empty" id="empty" hidden>找不到符合的海報，換個關鍵字試試。</p>
+</main>
+<dialog id="lb" aria-label="海報大圖">
+  <div class="lb-bar"><b id="lbT"></b><button type="button" id="lbX" aria-label="關閉">✕</button></div>
+  <div class="lb-img"><img id="lbI" alt=""></div>
+  <div class="lb-foot"><span id="lbP"></span><a id="lbG" hidden></a><a id="lbO" target="_blank" rel="noopener">開新分頁看原尺寸 ↗</a><button type="button" id="lbPrev">‹ 上一張</button><button type="button" id="lbNext">下一張 ›</button></div>
+</dialog>
+<script>
+(() => {
+  const D = ${JSON.stringify(data).replace(/</g, '\\u003c')};
+  const cards = [...document.querySelectorAll('.pc')], q = document.getElementById('q'), city = document.getElementById('city');
+  const tabs = [...document.querySelectorAll('#tabs button')], meta = document.getElementById('meta'), empty = document.getElementById('empty');
+  const sp = new URLSearchParams(location.search); let cat = sp.get('c') || '';
+  const run = () => {
+    const k = q.value.trim().toLowerCase(); let n = 0;
+    cards.forEach((c) => { const ok = (!cat || c.dataset.c === cat) && (!city.value || c.dataset.city === city.value) && (!k || c.dataset.s.toLowerCase().includes(k)); c.hidden = !ok; if (ok) n++; });
+    tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === cat)));
+    meta.textContent = '共 ' + n + ' 張海報'; empty.hidden = n > 0;
+  };
+  tabs.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.v; run(); }));
+  q.addEventListener('input', run); city.addEventListener('change', run); run();
+  const lb = document.getElementById('lb'), I = document.getElementById('lbI'), T = document.getElementById('lbT'), P = document.getElementById('lbP'), G = document.getElementById('lbG'), O = document.getElementById('lbO');
+  let cur = null;
+  const open = (id) => {
+    const d = D[id]; if (!d) return; cur = id;
+    I.src = 'img/' + id + '.webp'; I.alt = d.t; T.textContent = d.t; P.textContent = '📍 ' + d.pl; O.href = 'img/' + id + '.webp';
+    if (d.g) { G.hidden = false; G.href = '../' + d.g[0] + '/'; G.textContent = '看完整攻略：' + d.g[1] + ' →'; } else G.hidden = true;
+    if (!lb.open) lb.showModal();
+    history.replaceState(null, '', '?p=' + id);
+  };
+  const step = (n) => { const vis = cards.filter((c) => !c.hidden); const i = vis.findIndex((c) => c.dataset.id === cur); const nx = vis[(i + n + vis.length) % vis.length]; if (nx) open(nx.dataset.id); };
+  cards.forEach((c) => c.addEventListener('click', (e) => { e.preventDefault(); open(c.dataset.id); }));
+  document.getElementById('lbX').addEventListener('click', () => lb.close());
+  document.getElementById('lbPrev').addEventListener('click', () => step(-1));
+  document.getElementById('lbNext').addEventListener('click', () => step(1));
+  lb.addEventListener('close', () => history.replaceState(null, '', location.pathname + (cat ? '?c=' + encodeURIComponent(cat) : '')));
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  document.addEventListener('keydown', (e) => { if (!lb.open) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  if (sp.get('p')) open(sp.get('p'));
+})();
+</script>` + foot('<a href="../">← 鐵道與不開車旅遊攻略</a>・<a href="/">台灣各縣市活動快查</a>');
+  fs.mkdirSync(path.join(OUT, 'posters'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'posters', 'index.html'), html);
+}
+console.log(`已輸出 public/guides/：清單 + ${guides.length} 篇攻略 + 海報牆 ${posters.length} 張`);
