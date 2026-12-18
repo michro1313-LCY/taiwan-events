@@ -16,6 +16,7 @@ const culture = require('./tw-culture.js');
 const religion = require('./tw-religion.js');
 
 const OUT = path.join(__dirname, 'public', 'data.json');
+const SITE_URL = process.env.SITE_URL || 'https://michro1313-lcy.github.io/taiwan-events/';
 
 (async () => {
   const o = tour.parseArgs(process.argv.slice(2));
@@ -81,6 +82,9 @@ const OUT = path.join(__dirname, 'public', 'data.json');
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(data));
+  // 給搜尋引擎的網站地圖（每天更新日期）
+  fs.writeFileSync(path.join(path.dirname(OUT), 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE_URL}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url></urlset>\n`);
   const kb = (fs.statSync(OUT).size / 1024).toFixed(0);
   console.log(`已輸出 ${OUT}（${items.length} 筆，${kb} KB）｜觀光 ${data.count.觀光}、文化 ${data.count.文化}、宗教 ${data.count.宗教}`);
 })().catch((e) => { console.error('錯誤：' + e.message); process.exit(1); });
