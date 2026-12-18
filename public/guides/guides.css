@@ -1,0 +1,39 @@
+/* 鐵道與不開車旅遊攻略 */
+.gd { --k: var(--acc); color: inherit; text-decoration: none; }
+.gd[hidden] { display: none; }
+.gd:hover h2 { text-decoration: underline; }
+.gd img { width: 112px; height: 140px; object-position: top; }
+.gd .noimg { width: 112px; height: 140px; flex: none; border-radius: 8px; background: var(--line); display: grid; place-items: center; font-size: 36px; }
+.gd p { -webkit-line-clamp: 3; }
+.gd .tags { margin-top: 4px; }
+@media (min-width: 760px) { .list.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .list.grid .empty { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .gd img, .gd .noimg { width: 84px; height: 112px; } }
+
+.detail { max-width: 1040px; margin: 0 auto; padding: 14px 16px 24px; }
+.detail h2 { font-size: 19px; margin: 26px 0 10px; }
+.back { display: inline-block; font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 4px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 22px; align-items: start; }
+.hero:has(> div:only-child) { grid-template-columns: minmax(0, 1fr); }
+.lead { font-size: 17px; margin: 6px 0 12px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.facts span { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; font-size: 13px; }
+.poster { margin: 0; }
+.poster img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px 16px; margin-top: 16px; }
+.box h2 { margin-top: 14px; }
+.box ul { padding-left: 20px; margin: 0 0 12px; }
+.btn { display: inline-block; background: var(--brand); color: var(--brand-fg); font-weight: 700; font-size: 14px; padding: 8px 16px; border-radius: 99px; text-decoration: none; }
+.btn.ghost { background: var(--card); color: var(--acc); border: 1px solid var(--line); }
+.stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.stops li { display: flex; gap: 14px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--acc); border-radius: 12px; padding: 12px 14px; }
+.stops .no { font-size: 22px; font-weight: 800; color: var(--acc); flex: none; line-height: 1.2; }
+.stops h3 { margin: 0 0 2px; font-size: 16px; }
+.stops p { margin: 0 0 6px; color: var(--mute); }
+.stops dl { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 6px; font-size: 13px; }
+.stops dt { color: var(--mute); display: inline; } .stops dt::after { content: '：'; }
+.stops dd { display: inline; margin: 0; font-weight: 600; }
+.pin { font-size: 13px; font-weight: 600; text-decoration: none; }
+.note .small { color: var(--mute); font-size: 13px; }
+.src { padding-left: 20px; } .src li { margin-bottom: 4px; }
+.share { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+@media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); } .poster { max-width: 420px; } }

@@ -84,7 +84,11 @@ const SITE_URL = process.env.SITE_URL || 'https://michaeltravel.net/';
   fs.writeFileSync(OUT, JSON.stringify(data));
   // 給搜尋引擎的網站地圖：列出 public/tools.json 裡的每個查詢頁
   const tools = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'tools.json'), 'utf8'));
-  const urls = tools.map((t) => `<url><loc>${new URL(t.path, SITE_URL).href}</loc><lastmod>${today}</lastmod><changefreq>${t.changefreq || 'weekly'}</changefreq></url>`).join('');
+  // 再加上每篇旅遊攻略的完整行程頁（data/guides.json）
+  const gFile = path.join(__dirname, 'data', 'guides.json');
+  const pages = tools.map((t) => ({ path: t.path, changefreq: t.changefreq }));
+  if (fs.existsSync(gFile)) JSON.parse(fs.readFileSync(gFile, 'utf8')).forEach((g) => pages.push({ path: `/guides/${g.id}/`, changefreq: 'monthly' }));
+  const urls = pages.map((t) => `<url><loc>${new URL(t.path, SITE_URL).href}</loc><lastmod>${today}</lastmod><changefreq>${t.changefreq || 'weekly'}</changefreq></url>`).join('');
   fs.writeFileSync(path.join(path.dirname(OUT), 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`);
   const kb = (fs.statSync(OUT).size / 1024).toFixed(0);

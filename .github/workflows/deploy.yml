@@ -29,6 +29,8 @@ jobs:
         run: node build-site.js --refresh
       - name: 更新金質好客民宿資料
         run: node build-bnb.js
+      - name: 產生旅遊攻略頁（data/guides.json）
+        run: node build-guides.js
       # 把資料存回儲存庫：留下每日紀錄，也讓 GitHub 不會因 60 天沒動靜而停用排程
       - name: 存回 data.json
         run: |

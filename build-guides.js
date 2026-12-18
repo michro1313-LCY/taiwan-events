@@ -1,0 +1,180 @@
+#!/usr/bin/env node
+// 把 data/guides.json（從舊站 taiwan-travel-guide 搬來的走讀攻略）產生成靜態網頁：
+//   public/guides/index.html          攻略清單（可依分類、縣市、關鍵字篩選）
+//   public/guides/<id>/index.html     每篇攻略的完整行程頁
+// 新增或修改攻略：編輯 data/guides.json，海報圖放 public/guides/img/，再執行 node build-guides.js
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const SITE_URL = 'https://michaeltravel.net';
+const ROOT = __dirname;
+const OUT = path.join(ROOT, 'public', 'guides');
+const guides = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'guides.json'), 'utf8'));
+
+const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const city = (g) => g.location.split('·')[0].trim();
+const usesRail = (g) => g.rail || g.transport.some((t) => /臺鐵|台鐵/.test(t));
+const cats = (g) => {
+  const c = [];
+  if (g.rail) c.push('鐵道車站');
+  if (usesRail(g)) c.push('搭火車去');
+  if (/歷史|文化|驛站|媽祖|陶瓷|走讀/.test(g.type + g.title)) c.push('歷史文化');
+  if (/一日遊|交通|步道|美食/.test(g.type + g.title)) c.push('一日遊');
+  return c;
+};
+const CHIPS = [['', '全部'], ['鐵道車站', '🚂 鐵道車站'], ['搭火車去', '🚆 搭火車去'], ['歷史文化', '🏯 歷史文化'], ['一日遊', '🌿 一日遊']];
+
+const head = ({ title, desc, url, image, css }) => `<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${h(title)}｜Michael的台灣旅遊攻略</title>
+<meta name="description" content="${h(desc)}">
+<link rel="icon" href="/avatar.png">
+<link rel="apple-touch-icon" href="/avatar.png">
+<link rel="canonical" href="${url}">
+<meta name="theme-color" content="#0b5e5a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Michael的台灣旅遊攻略">
+<meta property="og:title" content="${h(title)}">
+<meta property="og:description" content="${h(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${image}">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="${css}">
+</head>
+<body>
+<nav class="hub" id="hub" aria-label="本站查詢工具"></nav>`;
+
+const top = (title, sub, extra = '') => `
+<header class="top">
+  <div class="top-in">
+    <div class="title">
+      <h1>${h(title)}</h1>
+      <p class="sub">${h(sub)}</p>
+    </div>
+    <a class="badge" href="/" aria-label="Michael的台灣旅遊攻略 首頁">
+      <img src="/avatar.png" alt="Michael 頭像" width="48" height="48">
+      <span>Michael的台灣旅遊攻略</span>
+    </a>
+  </div>${extra}
+</header>`;
+
+const foot = (back) => `
+<footer class="foot">
+  <div class="foot-in">
+    <p>攻略內容為 Michael 實地規劃與查證；交通班次、開放時間會變動，出發前請再查官方公告。</p>
+    <p>${back}</p>
+  </div>
+</footer>
+<script src="/hub.js" defer></script>
+</body>
+</html>
+`;
+
+// ── 清單頁 ──
+const cities = [...new Set(guides.map(city))];
+const cards = guides.map((g) => {
+  const img = g.image ? `<img src="${h(g.image)}" alt="" loading="lazy" width="112" height="140">` : '<span class="noimg" aria-hidden="true">🚉</span>';
+  const tags = [g.type, g.duration, usesRail(g) ? '搭火車可到' : ''].filter(Boolean).map((t) => `<span class="tag">${h(t)}</span>`).join('');
+  const search = [g.title, g.location, g.type, g.intro, ...g.stops.map((s) => s[0])].join(' ');
+  return `<a class="ev gd" href="${h(g.id)}/" data-c="${h(cats(g).join(' '))}" data-city="${h(city(g))}" data-s="${h(search)}">
+  ${img}<div class="body"><div class="d">📍 ${h(g.location)}</div><h2>${h(g.title)}</h2><div class="tags">${tags}</div><p>${h(g.intro)}</p></div></a>`;
+}).join('\n');
+
+const listHtml = head({
+  title: '鐵道與不開車旅遊攻略',
+  desc: `Michael 的 ${guides.length} 篇台灣不開車走讀攻略：百年車站、平溪線、老街、廟宇與一日遊，附完整行程順序、交通方式、地圖與查證來源。`,
+  url: `${SITE_URL}/guides/`,
+  image: `${SITE_URL}/og.png`,
+  css: '/guides/guides.css',
+}) + top('鐵道與不開車旅遊攻略', `${guides.length} 篇搭火車、捷運就能去的走讀路線，附交通、行程順序與查證來源`,
+  `\n  <nav class="tabs" id="tabs" role="tablist">${CHIPS.map(([v, t], i) => `<button type="button" role="tab" data-v="${v}" aria-selected="${i === 0}">${t}</button>`).join('')}</nav>`) + `
+<section class="filters" aria-label="篩選">
+  <div class="filters-in">
+    <input type="search" id="q" placeholder="搜尋地點、車站、景點…（例：平溪、媽祖、老街）" autocomplete="off">
+    <select id="city" aria-label="縣市"><option value="">全部縣市</option>${cities.map((c) => `<option>${h(c)}</option>`).join('')}</select>
+  </div>
+  <div class="meta" id="meta" aria-live="polite">共 ${guides.length} 篇攻略</div>
+</section>
+<main id="list" class="list grid">
+${cards}
+<p class="empty" id="empty" hidden>找不到符合的攻略，換個關鍵字試試。</p>
+</main>
+<script>
+(() => {
+  const cards = [...document.querySelectorAll('.gd')], q = document.getElementById('q'), city = document.getElementById('city');
+  const tabs = [...document.querySelectorAll('#tabs button')], meta = document.getElementById('meta'), empty = document.getElementById('empty');
+  let cat = new URLSearchParams(location.search).get('c') || '';
+  const run = () => {
+    const k = q.value.trim().toLowerCase(); let n = 0;
+    cards.forEach((c) => {
+      const ok = (!cat || c.dataset.c.split(' ').includes(cat)) && (!city.value || c.dataset.city === city.value) && (!k || c.dataset.s.toLowerCase().includes(k));
+      c.hidden = !ok; if (ok) n++;
+    });
+    tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === cat)));
+    meta.textContent = '共 ' + n + ' 篇攻略'; empty.hidden = n > 0;
+  };
+  tabs.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.v; run(); }));
+  q.addEventListener('input', run); city.addEventListener('change', run); run();
+})();
+</script>` + foot('<a href="/">← 回台灣各縣市活動快查</a>');
+
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, 'index.html'), listHtml);
+
+// ── 每篇攻略頁 ──
+for (const g of guides) {
+  const url = `${SITE_URL}/guides/${g.id}/`;
+  const route = 'https://www.google.com/maps/dir/' + g.stops.map((s) => encodeURIComponent(s[0])).join('/');
+  const poster = g.image ? `<figure class="poster"><img src="../${h(g.image)}" alt="${h(g.title)} 海報"></figure>` : '';
+  const stops = g.stops.map((s, i) => `<li><span class="no">${String(i + 1).padStart(2, '0')}</span><div><h3>${h(s[0])}</h3><p>${h(s[1])}</p>
+<dl><div><dt>移動／抵達</dt><dd>${h(s[2])}</dd></div><div><dt>建議停留</dt><dd>${h(s[3])}</dd></div></dl>
+<a class="pin" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s[0])}">開啟地圖 ↗</a></div></li>`).join('\n');
+  const sources = g.sources.map((s) => `<li><a target="_blank" rel="noopener" href="${h(s[1])}">${h(s[0])} ↗</a></li>`).join('');
+  const ld = { '@context': 'https://schema.org', '@type': 'TouristTrip', name: g.title, description: g.intro, url,
+    itinerary: { '@type': 'ItemList', itemListElement: g.stops.map((s, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'TouristAttraction', name: s[0] } })) },
+    provider: { '@type': 'Person', name: 'Michael' } };
+  const html = head({ title: g.title, desc: g.intro, url, image: g.image ? `${SITE_URL}/guides/${g.image}` : `${SITE_URL}/og.png`, css: '/guides/guides.css' })
+    + top(g.title, `${g.location}・${g.type}`) + `
+<main class="detail">
+  <a class="back" href="../">← 全部攻略</a>
+  <section class="hero">
+    <div>
+      <p class="lead">${h(g.intro)}</p>
+      <div class="facts"><span>📍 ${h(g.location)}</span><span>⏱ ${h(g.duration)}</span><span>✓ 查證日期 ${h(g.verified)}</span></div>
+      <section class="box">
+        <h2>交通方式</h2>
+        <ul>${g.transport.map((t) => `<li>${h(t)}</li>`).join('')}</ul>
+        <a class="btn" target="_blank" rel="noopener" href="${route}">開啟完整 Google 地圖路線 ↗</a>
+      </section>
+    </div>
+    ${poster}
+  </section>
+  <section>
+    <h2>完整行程順序</h2>
+    <ol class="stops">
+${stops}
+    </ol>
+  </section>
+  <section class="box note">
+    <h2>查證說明</h2>
+    <p>${h(g.note)}</p>
+    <p class="small">標示「約」的距離與時間為官方資料、公開路線或地圖步行估算；入口、施工、天候與交通都可能造成差異。</p>
+  </section>
+  <section>
+    <h2>查證來源</h2>
+    <ol class="src">${sources}</ol>
+  </section>
+  <p class="share"><a class="btn ghost" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">分享到 Facebook</a>
+  <a class="btn ghost" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}">分享到 LINE</a></p>
+</main>
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` + foot('<a href="../">← 全部攻略</a>・<a href="/">台灣各縣市活動快查</a>');
+  fs.mkdirSync(path.join(OUT, g.id), { recursive: true });
+  fs.writeFileSync(path.join(OUT, g.id, 'index.html'), html);
+}
+console.log(`已輸出 public/guides/：清單 + ${guides.length} 篇攻略`);
