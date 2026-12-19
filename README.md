@@ -2,6 +2,8 @@
 
 **網站：<https://michaeltravel.net/>**（每天台灣時間早上 5 點自動更新）
 
+首頁是全站封面（`node build-home.js` 依 `public/tools.json` 與 `data/posters.json` 產生）；活動快查在 <https://michaeltravel.net/events/>，舊的 `michaeltravel.net/?q=…` 分享連結會自動轉過去。
+
 用政府開放資料快速查詢台灣各縣市的**觀光活動**、**縣市政府文化單位活動**與**宗教活動**，可在終端機直接看結果，或輸出成 Markdown、可篩選的網頁、JSON。
 
 ## 金質好客民宿快查
@@ -13,7 +15,7 @@
 
 ## 新增其他查詢頁
 
-網站最上方的「本站查詢工具」卡片和 sitemap 都從 `public/tools.json` 產生。新增查詢頁時：
+網站最上方的「本站查詢工具」卡片、首頁封面的專區卡片和 sitemap 都從 `public/tools.json` 產生。新增查詢頁時：
 
 1. 在 `public/<資料夾>/index.html` 做新頁面，`<header>` 前放 `<nav class="hub" id="hub" aria-label="本站查詢工具"></nav>`，`</body>` 前放 `<script src="/hub.js" defer></script>`
 2. 在 `public/tools.json` 加一筆（path、icon、title、desc、changefreq）

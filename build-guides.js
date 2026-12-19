@@ -130,7 +130,7 @@ ${cards}
   tabs.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.v; run(); }));
   q.addEventListener('input', run); city.addEventListener('change', run); run();
 })();
-</script>` + foot('<a href="/">← 回台灣各縣市活動快查</a>');
+</script>` + foot('<a href="/">← 回 Michael的台灣旅遊攻略 首頁</a>・<a href="/events/">台灣各縣市活動快查</a>');
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), listHtml);
@@ -185,7 +185,7 @@ ${stops}
   <p class="share"><a class="btn ghost" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">分享到 Facebook</a>
   <a class="btn ghost" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}">分享到 LINE</a></p>
 </main>
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` + foot('<a href="../">← 全部攻略</a>・<a href="/">台灣各縣市活動快查</a>');
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` + foot('<a href="../">← 全部攻略</a>・<a href="/events/">台灣各縣市活動快查</a>');
   fs.mkdirSync(path.join(OUT, g.id), { recursive: true });
   fs.writeFileSync(path.join(OUT, g.id, 'index.html'), html);
 }
@@ -254,7 +254,7 @@ ${items}
   document.addEventListener('keydown', (e) => { if (!lb.open) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
   if (sp.get('p')) open(sp.get('p'));
 })();
-</script>` + foot('<a href="../">← 鐵道與不開車旅遊攻略</a>・<a href="/">台灣各縣市活動快查</a>');
+</script>` + foot('<a href="../">← 鐵道與不開車旅遊攻略</a>・<a href="/events/">台灣各縣市活動快查</a>');
   fs.mkdirSync(path.join(OUT, 'posters'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'posters', 'index.html'), html);
 }

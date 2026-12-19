@@ -183,7 +183,7 @@ ${parts.join('\n')}
 <footer class="foot">
   <div class="foot-in">
     <p>${h(s.footNote)}</p>
-    <p><a href="/guides/">← 鐵道與不開車旅遊攻略</a>・<a href="/">台灣各縣市活動快查</a></p>
+    <p><a href="/guides/">← 鐵道與不開車旅遊攻略</a>・<a href="/events/">台灣各縣市活動快查</a></p>
   </div>
 </footer>
 <script src="/hub.js" defer></script>
