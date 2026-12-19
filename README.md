@@ -2,6 +2,8 @@
 
 **網站：<https://michaeltravel.net/>**（每天台灣時間早上 5 點自動更新）
 
+首頁是全站封面（`node build-home.js` 依 `public/tools.json` 與 `data/posters.json` 產生）；活動快查在 <https://michaeltravel.net/events/>，舊的 `michaeltravel.net/?q=…` 分享連結會自動轉過去。
+
 用政府開放資料快速查詢台灣各縣市的**觀光活動**、**縣市政府文化單位活動**與**宗教活動**，可在終端機直接看結果，或輸出成 Markdown、可篩選的網頁、JSON。
 
 ## 金質好客民宿快查
@@ -13,7 +15,7 @@
 
 ## 新增其他查詢頁
 
-網站最上方的「本站查詢工具」卡片和 sitemap 都從 `public/tools.json` 產生。新增查詢頁時：
+網站最上方的「本站查詢工具」卡片、首頁封面的專區卡片和 sitemap 都從 `public/tools.json` 產生。新增查詢頁時：
 
 1. 在 `public/<資料夾>/index.html` 做新頁面，`<header>` 前放 `<nav class="hub" id="hub" aria-label="本站查詢工具"></nav>`，`</body>` 前放 `<script src="/hub.js" defer></script>`
 2. 在 `public/tools.json` 加一筆（path、icon、title、desc、changefreq）
@@ -24,9 +26,12 @@
 
 從舊站 [taiwan-travel-guide](https://github.com/michro1313-LCY/taiwan-travel-guide) 搬來的 17 篇走讀攻略。內容在 `data/guides.json`，海報圖在 `public/guides/img/`。新增或修改攻略後執行 `node build-guides.js`，會重新產生 `public/guides/` 的清單頁和每篇攻略頁（`rail: true` 的攻略會出現在「鐵道車站」分類）。每天的自動部署也會重跑一次。
 
-### 臺鐵歷史演進 1887–2026（/rail-history/）
+### 鐵道圖文專區（/rail-history/、/train-numbers/）
 
-十集臺鐵歷史圖文專冊（EP.01〜EP.10），含年表、史料勘誤與資料來源。內容在 `data/rail-history.md`（一般 Markdown：`## EP.xx｜標題（年代）` 分集，圖片寫成 `![說明](rh01)`），海報圖與海報牆共用 `public/guides/posters/img/rh01〜rh10.webp`。修改後執行 `node build-rail-history.js` 重新產生 `public/rail-history/index.html`。十張海報也在海報牆的「臺鐵歷史」分類，點大圖可連回專區對應集數。
+- **臺鐵歷史演進 1887–2026**：十集圖文，內容在 `data/rail-history.md`，海報 `rh01〜rh10`
+- **臺鐵車次解密**：七篇圖文（車次方向解密 EP.01–03、車次編號解密 EP.01 基礎／進階篇、EP.02、EP.03），內容在 `data/train-numbers.md`，海報 `td01〜td07`
+
+兩者都由 `node build-series.js` 產生（設定在檔案開頭的 `SERIES`）。Markdown 裡「## 篇次｜標題（年代）」為一篇，篇內放 `![說明](rh01)` 這種海報 id；「## 目錄」會換成縮圖目錄；「# 大標」是系列分隔。海報圖與海報牆共用 `public/guides/posters/img/`，海報牆有對應分類，點大圖可連回專區該篇。新增系列：放好 md 與海報、在 `SERIES` 加一筆、`data/posters.json` 加海報、`public/tools.json` 加卡片。
 
 ## 需求
 

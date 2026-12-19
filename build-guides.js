@@ -15,8 +15,8 @@ const guides = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'guides.json')
 // 海報可用 guide（攻略 id）或 link（[網址, 按鈕文字]）在大圖下方連到相關頁面
 const posters = fs.existsSync(path.join(ROOT, 'data', 'posters.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'posters.json'), 'utf8')) : [];
 const postersOf = (id) => posters.filter((p) => p.guide === id);
-const PCATS = ['臺鐵歷史', '元旦三天兩夜', '鐵道', '寺廟美食', '一日遊', '多日行程', '交通資訊'];
-const PICON = { 臺鐵歷史: '📜', 元旦三天兩夜: '🎆', 鐵道: '🚂', 寺廟美食: '🏮', 一日遊: '🌿', 多日行程: '🧳', 交通資訊: '🚌' };
+const PCATS = ['臺鐵歷史', '車次解密', '元旦三天兩夜', '鐵道', '寺廟美食', '一日遊', '多日行程', '交通資訊'];
+const PICON = { 臺鐵歷史: '📜', 車次解密: '🔢', 元旦三天兩夜: '🎆', 鐵道: '🚂', 寺廟美食: '🏮', 一日遊: '🌿', 多日行程: '🧳', 交通資訊: '🚌' };
 
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const city = (g) => g.location.split('·')[0].trim();
@@ -108,7 +108,7 @@ const listHtml = head({
   </div>
   <div class="meta" id="meta" aria-live="polite">共 ${guides.length} 篇攻略</div>
 </section>
-${posters.length ? `<a class="wall-cta" href="posters/"><span>🖼</span><span><b>Michael 的旅遊海報牆</b><small>${posters.length} 張臺鐵歷史、鐵道、寺廟美食、一日遊與多日行程海報，點開看大圖</small></span><span class="go">看海報 →</span></a>` : ''}
+${posters.length ? `<a class="wall-cta" href="posters/"><span>🖼</span><span><b>Michael 的旅遊海報牆</b><small>${posters.length} 張臺鐵歷史、車次解密、鐵道、寺廟美食、一日遊與多日行程海報，點開看大圖</small></span><span class="go">看海報 →</span></a>` : ''}
 <main id="list" class="list grid">
 ${cards}
 <p class="empty" id="empty" hidden>找不到符合的攻略，換個關鍵字試試。</p>
@@ -130,7 +130,7 @@ ${cards}
   tabs.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.v; run(); }));
   q.addEventListener('input', run); city.addEventListener('change', run); run();
 })();
-</script>` + foot('<a href="/">← 回台灣各縣市活動快查</a>');
+</script>` + foot('<a href="/">← 回 Michael的台灣旅遊攻略 首頁</a>・<a href="/events/">台灣各縣市活動快查</a>');
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), listHtml);
@@ -185,7 +185,7 @@ ${stops}
   <p class="share"><a class="btn ghost" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">分享到 Facebook</a>
   <a class="btn ghost" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}">分享到 LINE</a></p>
 </main>
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` + foot('<a href="../">← 全部攻略</a>・<a href="/">台灣各縣市活動快查</a>');
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` + foot('<a href="../">← 全部攻略</a>・<a href="/events/">台灣各縣市活動快查</a>');
   fs.mkdirSync(path.join(OUT, g.id), { recursive: true });
   fs.writeFileSync(path.join(OUT, g.id, 'index.html'), html);
 }
@@ -199,7 +199,7 @@ if (posters.length) {
   <span>${p.series ? `<small>${h(p.series)}</small>` : ''}${h(p.title)}</span><em>${PICON[p.cat] || ''} ${h(p.place)}${p.text ? '・📝 附文字說明' : ''}</em></a>`).join('\n');
   const data = Object.fromEntries(posters.map((p) => [p.id, { t: (p.series ? p.series + '｜' : '') + p.title, pl: p.place, g: p.guide && gById[p.guide] ? ['../' + p.guide + '/', '看完整攻略：' + gById[p.guide].title] : p.link || null, x: p.text || '' }]));
   const html = head({ title: 'Michael 的旅遊海報牆', desc: `${posters.length} 張 Michael 親手整理的台灣旅遊海報：鐵道、寺廟美食散步、一日遊、三天兩夜行程與交通資訊，點開看大圖。`, url: `${SITE_URL}/guides/posters/`, image: `${SITE_URL}/og.png`, css: '/guides/guides.css' })
-    + top('Michael 的旅遊海報牆', `${posters.length} 張臺鐵歷史、鐵道、寺廟美食、一日遊與多日行程海報，點開看大圖`,
+    + top('Michael 的旅遊海報牆', `${posters.length} 張臺鐵歷史、車次解密、鐵道、寺廟美食、一日遊與多日行程海報，點開看大圖`,
       `\n  <nav class="tabs" id="tabs" role="tablist"><a class="tab-link" href="../">← 旅遊攻略</a>${[['', '全部'], ...PCATS.map((c) => [c, PICON[c] + ' ' + c])].map(([v, t], i) => `<button type="button" role="tab" data-v="${v}" aria-selected="${i === 0}">${t}</button>`).join('')}</nav>`) + `
 <section class="filters" aria-label="篩選">
   <div class="filters-in">
@@ -254,7 +254,7 @@ ${items}
   document.addEventListener('keydown', (e) => { if (!lb.open) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
   if (sp.get('p')) open(sp.get('p'));
 })();
-</script>` + foot('<a href="../">← 鐵道與不開車旅遊攻略</a>・<a href="/">台灣各縣市活動快查</a>');
+</script>` + foot('<a href="../">← 鐵道與不開車旅遊攻略</a>・<a href="/events/">台灣各縣市活動快查</a>');
   fs.mkdirSync(path.join(OUT, 'posters'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'posters', 'index.html'), html);
 }

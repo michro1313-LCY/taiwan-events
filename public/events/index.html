@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台灣各縣市活動快查｜Michael的台灣旅遊攻略</title>
+<meta name="description" content="Michael的台灣旅遊攻略：一次查遍台灣 22 縣市的觀光活動、藝文展演與廟會慶典，每天自動更新；另有 2026 金質好客民宿 80 家地址電話快查。">
+<link rel="icon" href="/avatar.png">
+<link rel="apple-touch-icon" href="/avatar.png">
+<link rel="canonical" href="https://michaeltravel.net/events/">
+<meta name="theme-color" content="#0b5e5a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Michael的台灣旅遊攻略">
+<meta property="og:title" content="台灣各縣市活動快查｜Michael的台灣旅遊攻略">
+<meta property="og:description" content="Michael的台灣旅遊攻略：一次查遍台灣 22 縣市的觀光活動、藝文展演與廟會慶典，每天自動更新；另有 2026 金質好客民宿 80 家地址電話快查。">
+<meta property="og:url" content="https://michaeltravel.net/events/">
+<meta property="og:image" content="https://michaeltravel.net/og-events.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"台灣各縣市活動快查","isPartOf":{"@type":"WebSite","name":"Michael的台灣旅遊攻略","url":"https://michaeltravel.net/"},"url":"https://michaeltravel.net/events/","inLanguage":"zh-Hant-TW","description":"Michael的台灣旅遊攻略：一次查遍台灣 22 縣市的觀光活動、藝文展演與廟會慶典，每天自動更新；另有 2026 金質好客民宿 80 家地址電話快查。"}</script>
+
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav class="hub" id="hub" aria-label="本站查詢工具"></nav>
+<header class="top">
+  <div class="top-in">
+    <div class="title">
+      <h1>台灣各縣市活動快查</h1>
+      <p class="sub">觀光活動・藝文展演・廟會慶典，每天自動更新</p>
+    </div>
+    <a class="badge" href="/" aria-label="Michael的台灣旅遊攻略 首頁">
+      <img src="/avatar.png" alt="Michael 頭像" width="48" height="48">
+      <span>Michael的台灣旅遊攻略</span>
+    </a>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-tab="">全部</button>
+    <button role="tab" data-tab="觀光">觀光活動</button>
+    <button role="tab" data-tab="文化">藝文展演</button>
+    <button role="tab" data-tab="宗教">廟會慶典</button>
+  </nav>
+</header>
+
+<section class="filters" aria-label="篩選">
+  <div class="filters-in">
+    <input type="search" id="q" placeholder="搜尋活動、地點、寺廟…（例：媽祖、煙火、親子）" autocomplete="off">
+    <select id="city" aria-label="縣市"><option value="">全部縣市</option></select>
+    <select id="when" aria-label="日期">
+      <option value="">未來全部</option>
+      <option value="today">今天</option>
+      <option value="weekend">這個週末</option>
+      <option value="7">7 天內</option>
+      <option value="30">30 天內</option>
+    </select>
+    <select id="cat" aria-label="類別"><option value="">全部類別</option></select>
+    <label class="chk"><input type="checkbox" id="free"> 只看免費</label>
+  </div>
+  <div class="meta" id="meta" aria-live="polite">載入中…</div>
+</section>
+
+<main id="list" class="list"><noscript><p class="empty">請開啟 JavaScript 以瀏覽活動清單。</p></noscript></main>
+<div class="more-wrap"><button id="more" class="more" hidden>顯示更多</button></div>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p id="sources"></p>
+    <p>活動資訊以主辦單位公告為準，出發前請再確認時間與地點。寺廟慶典由農曆換算國曆，實際辦理日期依各寺廟公告。</p>
+    <p>查不到的活動，可到各縣市官方觀光網站查詢：<span id="sites"></span></p>
+  </div>
+</footer>
+<script src="/app.js"></script>
+<script src="/hub.js" defer></script>
+</body>
+</html>

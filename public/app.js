@@ -166,7 +166,7 @@
   }
 
   if (window.PREVIEW_DATA) return init(window.PREVIEW_DATA);
-  fetch('data.json', { cache: 'no-cache' })
+  fetch('/data.json', { cache: 'no-cache' })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(init)
     .catch(() => { $('meta').textContent = '資料載入失敗，請稍後重新整理。'; });

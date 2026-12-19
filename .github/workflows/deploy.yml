@@ -31,8 +31,10 @@ jobs:
         run: node build-bnb.js
       - name: 產生旅遊攻略頁（data/guides.json）
         run: node build-guides.js
-      - name: 產生臺鐵歷史演進專區（data/rail-history.md）
-        run: node build-rail-history.js
+      - name: 產生鐵道圖文專區（臺鐵歷史、車次解密）
+        run: node build-series.js
+      - name: 產生網站封面（public/tools.json）
+        run: node build-home.js
       # 把資料存回儲存庫：留下每日紀錄，也讓 GitHub 不會因 60 天沒動靜而停用排程
       - name: 存回 data.json
         run: |

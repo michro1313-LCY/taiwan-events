@@ -3,75 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>台灣各縣市活動快查｜Michael的台灣旅遊攻略</title>
-<meta name="description" content="Michael的台灣旅遊攻略：一次查遍台灣 22 縣市的觀光活動、藝文展演與廟會慶典，每天自動更新；另有 2026 金質好客民宿 80 家地址電話快查。">
-<link rel="icon" href="avatar.png">
-<link rel="apple-touch-icon" href="avatar.png">
+<title>Michael的台灣旅遊攻略｜搭火車玩台灣・活動快查・鐵道攻略</title>
+<meta name="description" content="搭火車、不開車也能玩台灣：各縣市活動與廟會每日更新、鐵道走讀攻略與旅遊海報牆、臺鐵歷史與車次解密圖文，還有金質好客民宿快查。">
+<link rel="icon" href="/avatar.png">
+<link rel="apple-touch-icon" href="/avatar.png">
 <link rel="canonical" href="https://michaeltravel.net/">
 <meta name="theme-color" content="#0b5e5a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Michael的台灣旅遊攻略">
-<meta property="og:title" content="台灣各縣市活動快查">
-<meta property="og:description" content="Michael的台灣旅遊攻略：一次查遍台灣 22 縣市的觀光活動、藝文展演與廟會慶典，每天自動更新；另有 2026 金質好客民宿 80 家地址電話快查。">
+<meta property="og:title" content="Michael的台灣旅遊攻略">
+<meta property="og:description" content="搭火車、不開車也能玩台灣：各縣市活動與廟會每日更新、鐵道走讀攻略與旅遊海報牆、臺鐵歷史與車次解密圖文，還有金質好客民宿快查。">
 <meta property="og:url" content="https://michaeltravel.net/">
 <meta property="og:image" content="https://michaeltravel.net/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"台灣各縣市活動快查","alternateName":"Michael的台灣旅遊攻略","url":"https://michaeltravel.net/","inLanguage":"zh-Hant-TW","description":"Michael的台灣旅遊攻略：一次查遍台灣 22 縣市的觀光活動、藝文展演與廟會慶典，每天自動更新；另有 2026 金質好客民宿 80 家地址電話快查。"}</script>
-
-<link rel="stylesheet" href="style.css">
+<script>
+// 舊的活動分享連結（michaeltravel.net/?q=…）轉到活動快查頁
+(() => { const p = new URLSearchParams(location.search); if (['q', 'tab', 'city', 'when', 'cat', 'free'].some((k) => p.has(k))) location.replace('/events/' + location.search + location.hash); })();
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Michael的台灣旅遊攻略","url":"https://michaeltravel.net/","inLanguage":"zh-Hant-TW","description":"搭火車、不開車也能玩台灣：各縣市活動與廟會每日更新、鐵道走讀攻略與旅遊海報牆、臺鐵歷史與車次解密圖文，還有金質好客民宿快查。","hasPart":[{"@type":"WebPage","name":"各縣市活動快查","url":"https://michaeltravel.net/events/"},{"@type":"WebPage","name":"金質好客民宿快查","url":"https://michaeltravel.net/bnb/"},{"@type":"WebPage","name":"鐵道與不開車旅遊攻略","url":"https://michaeltravel.net/guides/"},{"@type":"WebPage","name":"臺鐵歷史演進 1887–2026","url":"https://michaeltravel.net/rail-history/"},{"@type":"WebPage","name":"臺鐵車次解密","url":"https://michaeltravel.net/train-numbers/"}]}</script>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/home.css">
 </head>
 <body>
-<nav class="hub" id="hub" aria-label="本站查詢工具"></nav>
-<header class="top">
-  <div class="top-in">
-    <div class="title">
-      <h1>台灣各縣市活動快查</h1>
-      <p class="sub">觀光活動・藝文展演・廟會慶典，每天自動更新</p>
+<header class="hm-hero">
+  <div class="hm-in">
+    <img class="hm-av" src="/avatar.png" alt="Michael 頭像" width="112" height="112">
+    <div>
+      <h1>Michael的台灣旅遊攻略</h1>
+      <p class="hm-tag">搭火車、不開車，也能玩遍台灣</p>
+      <p class="hm-sub">活動快查每天更新・鐵道走讀攻略・旅遊海報牆・臺鐵歷史與車次圖文</p>
+      <p class="hm-cta"><a class="hm-btn" href="/events/">📅 查這週有什麼活動</a><a class="hm-btn ghost" href="/guides/">🚂 看鐵道攻略</a><a class="hm-btn fb" href="https://www.facebook.com/linchenyin.lin" target="_blank" rel="noopener">f 追蹤 Facebook</a></p>
     </div>
-    <a class="badge" href="./" aria-label="Michael的台灣旅遊攻略 首頁">
-      <img src="avatar.png" alt="Michael 頭像" width="48" height="48">
-      <span>Michael的台灣旅遊攻略</span>
-    </a>
   </div>
-  <nav class="tabs" id="tabs" role="tablist">
-    <button role="tab" data-tab="">全部</button>
-    <button role="tab" data-tab="觀光">觀光活動</button>
-    <button role="tab" data-tab="文化">藝文展演</button>
-    <button role="tab" data-tab="宗教">廟會慶典</button>
-  </nav>
 </header>
-
-<section class="filters" aria-label="篩選">
-  <div class="filters-in">
-    <input type="search" id="q" placeholder="搜尋活動、地點、寺廟…（例：媽祖、煙火、親子）" autocomplete="off">
-    <select id="city" aria-label="縣市"><option value="">全部縣市</option></select>
-    <select id="when" aria-label="日期">
-      <option value="">未來全部</option>
-      <option value="today">今天</option>
-      <option value="weekend">這個週末</option>
-      <option value="7">7 天內</option>
-      <option value="30">30 天內</option>
-    </select>
-    <select id="cat" aria-label="類別"><option value="">全部類別</option></select>
-    <label class="chk"><input type="checkbox" id="free"> 只看免費</label>
-  </div>
-  <div class="meta" id="meta" aria-live="polite">載入中…</div>
-</section>
-
-<main id="list" class="list"><noscript><p class="empty">請開啟 JavaScript 以瀏覽活動清單。</p></noscript></main>
-<div class="more-wrap"><button id="more" class="more" hidden>顯示更多</button></div>
-
+<main class="hm-main">
+  <section>
+    <h2>本站專區</h2>
+    <div class="hm-cards">
+<a class="hm-card" href="/events/"><span class="hm-i" aria-hidden="true">📅</span><span><b>各縣市活動快查</b><small>觀光活動・藝文展演・廟會慶典，每天更新</small></span><span class="hm-go" aria-hidden="true">→</span></a>
+<a class="hm-card" href="/bnb/"><span class="hm-i" aria-hidden="true">🏨</span><span><b>金質好客民宿快查</b><small>2026 年 80 家得獎民宿的地址、電話與介紹</small></span><span class="hm-go" aria-hidden="true">→</span></a>
+<a class="hm-card" href="/guides/"><span class="hm-i" aria-hidden="true">🚂</span><span><b>鐵道與不開車旅遊攻略</b><small>17 篇搭火車走讀路線＋193 張旅遊海報牆</small></span><span class="hm-go" aria-hidden="true">→</span></a>
+<a class="hm-card" href="/rail-history/"><span class="hm-i" aria-hidden="true">📜</span><span><b>臺鐵歷史演進 1887–2026</b><small>十集圖文：騰雲號到臺鐵公司化，附年表與史料</small></span><span class="hm-go" aria-hidden="true">→</span></a>
+<a class="hm-card" href="/train-numbers/"><span class="hm-i" aria-hidden="true">🔢</span><span><b>臺鐵車次解密</b><small>尾數看方向、首碼看分類，七篇看懂車次編號</small></span><span class="hm-go" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  <section>
+    <h2>最新旅遊海報 <a class="hm-more" href="/guides/posters/">看全部 193 張 →</a></h2>
+    <div class="hm-wall">
+<a class="hm-pc" href="/guides/posters/?p=td01"><img src="/guides/posters/img/td01-s.webp" alt="EP.01 看懂車次的最後一個數字" loading="lazy" width="360" height="365"><span>臺鐵車次方向解密・EP.01 看懂車次的最後一個數字</span></a>
+<a class="hm-pc" href="/guides/posters/?p=td02"><img src="/guides/posters/img/td02-s.webp" alt="EP.02 跨線列車怎麼看？" loading="lazy" width="360" height="450"><span>臺鐵車次方向解密・EP.02 跨線列車怎麼看？</span></a>
+<a class="hm-pc" href="/guides/posters/?p=td03"><img src="/guides/posters/img/td03-s.webp" alt="EP.03 支線車次怎麼看" loading="lazy" width="360" height="450"><span>臺鐵車次方向解密・EP.03 支線車次怎麼看</span></a>
+<a class="hm-pc" href="/guides/posters/?p=td04"><img src="/guides/posters/img/td04-s.webp" alt="EP.01 基礎篇 第一個數字的秘密" loading="lazy" width="360" height="450"><span>臺鐵車次編號解密・EP.01 基礎篇 第一個數字的秘密</span></a>
+<a class="hm-pc" href="/guides/posters/?p=td05"><img src="/guides/posters/img/td05-s.webp" alt="EP.01 進階篇 第二個數字的秘密" loading="lazy" width="360" height="450"><span>臺鐵車次編號解密・EP.01 進階篇 第二個數字的秘密</span></a>
+<a class="hm-pc" href="/guides/posters/?p=td06"><img src="/guides/posters/img/td06-s.webp" alt="EP.02 四位數車次怎麼看？" loading="lazy" width="360" height="450"><span>臺鐵車次編號解密・EP.02 四位數車次怎麼看？</span></a>
+<a class="hm-pc" href="/guides/posters/?p=td07"><img src="/guides/posters/img/td07-s.webp" alt="EP.03 平常少見的特殊車次" loading="lazy" width="360" height="450"><span>臺鐵車次編號解密・EP.03 平常少見的特殊車次</span></a>
+<a class="hm-pc" href="/guides/posters/?p=rh01"><img src="/guides/posters/img/rh01-s.webp" alt="EP.01 臺灣第一條鐵路的誕生" loading="lazy" width="360" height="480"><span>臺鐵歷史系列・EP.01 臺灣第一條鐵路的誕生</span></a>
+    </div>
+  </section>
+</main>
 <footer class="foot">
   <div class="foot-in">
-    <p id="sources"></p>
-    <p>活動資訊以主辦單位公告為準，出發前請再確認時間與地點。寺廟慶典由農曆換算國曆，實際辦理日期依各寺廟公告。</p>
-    <p>查不到的活動，可到各縣市官方觀光網站查詢：<span id="sites"></span></p>
+    <p>活動資料來自政府開放資料，每天台灣時間早上 5 點自動更新；交通與活動資訊以官方公告為準。</p>
   </div>
 </footer>
-<script src="app.js"></script>
 <script src="/hub.js" defer></script>
 </body>
 </html>

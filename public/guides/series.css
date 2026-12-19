@@ -33,3 +33,9 @@
   .rh-poster { float: none; width: auto; max-width: 460px; margin: 6px auto 14px; }
   .rh td:first-child { white-space: normal; min-width: 5.5em; }
 }
+.rh-part { font-size: 25px !important; margin: 40px 0 0 !important; padding: 10px 16px; background: var(--brand); color: var(--brand-fg); border-radius: 12px; }
+.rh-part + .rh-sec { border-top: 0; margin-top: 8px; }
+.rh blockquote { margin: 12px 0; padding: 10px 16px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid #e0a100; border-radius: 10px; line-height: 1.75; }
+.rh-check { list-style: none; padding-left: 4px; }
+.rh-check li::before { content: '☐ '; color: var(--acc); font-weight: 700; }
+.rh ul { line-height: 1.75; }

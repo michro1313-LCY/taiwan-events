@@ -7,7 +7,7 @@
 //   node build-site.js --days 120      往後看 120 天
 //   node build-site.js --refresh       強制重新下載資料
 //
-// 產生後用瀏覽器打開 public/index.html 需透過本機伺服器，例如：npx serve public
+// 產生後用瀏覽器打開 public/events/index.html 需透過本機伺服器，例如：npx serve public
 
 const fs = require('fs');
 const path = require('path');
@@ -86,7 +86,7 @@ const SITE_URL = process.env.SITE_URL || 'https://michaeltravel.net/';
   const tools = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'tools.json'), 'utf8'));
   // 再加上每篇旅遊攻略的完整行程頁（data/guides.json）
   const gFile = path.join(__dirname, 'data', 'guides.json');
-  const pages = tools.map((t) => ({ path: t.path, changefreq: t.changefreq }));
+  const pages = [{ path: '/', changefreq: 'weekly' }, ...tools.filter((t) => t.path !== '/').map((t) => ({ path: t.path, changefreq: t.changefreq }))];
   if (fs.existsSync(gFile)) JSON.parse(fs.readFileSync(gFile, 'utf8')).forEach((g) => pages.push({ path: `/guides/${g.id}/`, changefreq: 'monthly' }));
   if (fs.existsSync(path.join(__dirname, 'data', 'posters.json'))) pages.push({ path: '/guides/posters/', changefreq: 'weekly' });
   const urls = pages.map((t) => `<url><loc>${new URL(t.path, SITE_URL).href}</loc><lastmod>${today}</lastmod><changefreq>${t.changefreq || 'weekly'}</changefreq></url>`).join('');
