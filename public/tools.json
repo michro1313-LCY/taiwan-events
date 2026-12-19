@@ -17,7 +17,14 @@
     "path": "/guides/",
     "icon": "🚂",
     "title": "鐵道與不開車旅遊攻略",
-    "desc": "17 篇搭火車走讀路線＋176 張旅遊海報牆",
+    "desc": "17 篇搭火車走讀路線＋186 張旅遊海報牆",
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/rail-history/",
+    "icon": "📜",
+    "title": "臺鐵歷史演進 1887–2026",
+    "desc": "十集圖文：騰雲號到臺鐵公司化，附年表與史料",
     "changefreq": "monthly"
   }
 ]
