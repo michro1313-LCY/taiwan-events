@@ -193,10 +193,10 @@ ${stops}
 if (posters.length) {
   const gById = Object.fromEntries(guides.map((g) => [g.id, g]));
   const pcities = [...new Set(posters.map((p) => p.place.split(/[·・]/)[0].trim()))];
-  const items = posters.map((p) => `<a class="pc" id="p-${p.id}" href="img/${p.id}.webp" data-id="${p.id}" data-c="${h(p.cat)}" data-city="${h(p.place.split(/[·・]/)[0].trim())}" data-s="${h([p.title, p.place, p.series, p.cat].join(' '))}">
+  const items = posters.map((p) => `<a class="pc" id="p-${p.id}" href="img/${p.id}.webp" data-id="${p.id}" data-c="${h(p.cat)}" data-city="${h(p.place.split(/[·・]/)[0].trim())}" data-s="${h([p.title, p.place, p.series, p.cat, p.text || ''].join(' '))}">
   <img src="img/${p.id}-s.webp" alt="${h(p.title)}" loading="lazy" width="360" height="${Math.round(p.h * 360 / p.w)}">
-  <span>${p.series ? `<small>${h(p.series)}</small>` : ''}${h(p.title)}</span><em>${PICON[p.cat] || ''} ${h(p.place)}</em></a>`).join('\n');
-  const data = Object.fromEntries(posters.map((p) => [p.id, { t: (p.series ? p.series + '｜' : '') + p.title, pl: p.place, g: p.guide && gById[p.guide] ? [p.guide, gById[p.guide].title] : null }]));
+  <span>${p.series ? `<small>${h(p.series)}</small>` : ''}${h(p.title)}</span><em>${PICON[p.cat] || ''} ${h(p.place)}${p.text ? '・📝 附文字說明' : ''}</em></a>`).join('\n');
+  const data = Object.fromEntries(posters.map((p) => [p.id, { t: (p.series ? p.series + '｜' : '') + p.title, pl: p.place, g: p.guide && gById[p.guide] ? [p.guide, gById[p.guide].title] : null, x: p.text || '' }]));
   const html = head({ title: 'Michael 的旅遊海報牆', desc: `${posters.length} 張 Michael 親手整理的台灣旅遊海報：鐵道、寺廟美食散步、一日遊、三天兩夜行程與交通資訊，點開看大圖。`, url: `${SITE_URL}/guides/posters/`, image: `${SITE_URL}/og.png`, css: '/guides/guides.css' })
     + top('Michael 的旅遊海報牆', `${posters.length} 張鐵道、寺廟美食、一日遊與多日行程海報，點開看大圖`,
       `\n  <nav class="tabs" id="tabs" role="tablist"><a class="tab-link" href="../">← 旅遊攻略</a>${[['', '全部'], ...PCATS.map((c) => [c, PICON[c] + ' ' + c])].map(([v, t], i) => `<button type="button" role="tab" data-v="${v}" aria-selected="${i === 0}">${t}</button>`).join('')}</nav>`) + `
@@ -213,8 +213,8 @@ ${items}
 </main>
 <dialog id="lb" aria-label="海報大圖">
   <div class="lb-bar"><b id="lbT"></b><button type="button" id="lbX" aria-label="關閉">✕</button></div>
-  <div class="lb-img"><img id="lbI" alt=""></div>
-  <div class="lb-foot"><span id="lbP"></span><a id="lbG" hidden></a><a id="lbO" target="_blank" rel="noopener">開新分頁看原尺寸 ↗</a><button type="button" id="lbPrev">‹ 上一張</button><button type="button" id="lbNext">下一張 ›</button></div>
+  <div class="lb-img" id="lbS"><img id="lbI" alt=""><div class="lb-txt" id="lbX2" hidden></div></div>
+  <div class="lb-foot"><span id="lbP"></span><a id="lbG" hidden></a><button type="button" id="lbTx" hidden>📝 看文字說明</button><a id="lbO" target="_blank" rel="noopener">開新分頁看原尺寸 ↗</a><button type="button" id="lbPrev">‹ 上一張</button><button type="button" id="lbNext">下一張 ›</button></div>
 </dialog>
 <script>
 (() => {
@@ -230,11 +230,14 @@ ${items}
   };
   tabs.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.v; run(); }));
   q.addEventListener('input', run); city.addEventListener('change', run); run();
-  const lb = document.getElementById('lb'), I = document.getElementById('lbI'), T = document.getElementById('lbT'), P = document.getElementById('lbP'), G = document.getElementById('lbG'), O = document.getElementById('lbO');
+  const lb = document.getElementById('lb'), I = document.getElementById('lbI'), T = document.getElementById('lbT'), P = document.getElementById('lbP'), G = document.getElementById('lbG'), O = document.getElementById('lbO'), X = document.getElementById('lbX2'), S = document.getElementById('lbS');
   let cur = null;
   const open = (id) => {
     const d = D[id]; if (!d) return; cur = id;
     I.src = 'img/' + id + '.webp'; I.alt = d.t; T.textContent = d.t; P.textContent = '📍 ' + d.pl; O.href = 'img/' + id + '.webp';
+    X.replaceChildren(); X.hidden = !d.x; document.getElementById('lbTx').hidden = !d.x; S.scrollTop = 0;
+    if (d.x) { const hd = document.createElement('h2'); hd.textContent = '📝 海報文字說明'; X.append(hd);
+      d.x.split('\\n').forEach((l, i) => { l = l.trim(); if (!l) return; const e = document.createElement(l.startsWith('## ') ? 'h3' : 'p'); e.textContent = l.replace(/^## /, ''); if (i === 0) e.className = 'lead'; X.append(e); }); }
     if (d.g) { G.hidden = false; G.href = '../' + d.g[0] + '/'; G.textContent = '看完整攻略：' + d.g[1] + ' →'; } else G.hidden = true;
     if (!lb.open) lb.showModal();
     history.replaceState(null, '', '?p=' + id);
@@ -242,6 +245,7 @@ ${items}
   const step = (n) => { const vis = cards.filter((c) => !c.hidden); const i = vis.findIndex((c) => c.dataset.id === cur); const nx = vis[(i + n + vis.length) % vis.length]; if (nx) open(nx.dataset.id); };
   cards.forEach((c) => c.addEventListener('click', (e) => { e.preventDefault(); open(c.dataset.id); }));
   document.getElementById('lbX').addEventListener('click', () => lb.close());
+  document.getElementById('lbTx').addEventListener('click', () => X.scrollIntoView({ behavior: 'smooth' }));
   document.getElementById('lbPrev').addEventListener('click', () => step(-1));
   document.getElementById('lbNext').addEventListener('click', () => step(1));
   lb.addEventListener('close', () => history.replaceState(null, '', location.pathname + (cat ? '?c=' + encodeURIComponent(cat) : '')));
