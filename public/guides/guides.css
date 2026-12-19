@@ -70,3 +70,8 @@
 .lb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 14px; }
 .lb-foot a { font-weight: 600; text-decoration: none; }
 .lb-foot button:first-of-type { margin-left: auto; }
+.lb-txt { padding: 16px 20px 22px; background: var(--card); border-top: 1px solid var(--line); line-height: 1.75; font-size: 15px; }
+.lb-txt h2 { font-size: 17px; margin: 0 0 8px; }
+.lb-txt h3 { font-size: 16px; margin: 16px 0 4px; color: var(--acc); }
+.lb-txt p { margin: 2px 0; }
+.lb-txt p.lead { font-weight: 700; }
