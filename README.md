@@ -24,6 +24,10 @@
 
 從舊站 [taiwan-travel-guide](https://github.com/michro1313-LCY/taiwan-travel-guide) 搬來的 17 篇走讀攻略。內容在 `data/guides.json`，海報圖在 `public/guides/img/`。新增或修改攻略後執行 `node build-guides.js`，會重新產生 `public/guides/` 的清單頁和每篇攻略頁（`rail: true` 的攻略會出現在「鐵道車站」分類）。每天的自動部署也會重跑一次。
 
+### 臺鐵歷史演進 1887–2026（/rail-history/）
+
+十集臺鐵歷史圖文專冊（EP.01〜EP.10），含年表、史料勘誤與資料來源。內容在 `data/rail-history.md`（一般 Markdown：`## EP.xx｜標題（年代）` 分集，圖片寫成 `![說明](rh01)`），海報圖與海報牆共用 `public/guides/posters/img/rh01〜rh10.webp`。修改後執行 `node build-rail-history.js` 重新產生 `public/rail-history/index.html`。十張海報也在海報牆的「臺鐵歷史」分類，點大圖可連回專區對應集數。
+
 ## 需求
 
 - [Node.js](https://nodejs.org/) 18 以上（不需安裝任何套件）

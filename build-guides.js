@@ -12,10 +12,11 @@ const ROOT = __dirname;
 const OUT = path.join(ROOT, 'public', 'guides');
 const guides = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'guides.json'), 'utf8'));
 // Michael 以前做的旅遊海報：data/posters.json，圖檔在 public/guides/posters/img/（<id>.webp 大圖、<id>-s.webp 縮圖）
+// 海報可用 guide（攻略 id）或 link（[網址, 按鈕文字]）在大圖下方連到相關頁面
 const posters = fs.existsSync(path.join(ROOT, 'data', 'posters.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'posters.json'), 'utf8')) : [];
 const postersOf = (id) => posters.filter((p) => p.guide === id);
-const PCATS = ['元旦三天兩夜', '鐵道', '寺廟美食', '一日遊', '多日行程', '交通資訊'];
-const PICON = { 元旦三天兩夜: '🎆', 鐵道: '🚂', 寺廟美食: '🏮', 一日遊: '🌿', 多日行程: '🧳', 交通資訊: '🚌' };
+const PCATS = ['臺鐵歷史', '元旦三天兩夜', '鐵道', '寺廟美食', '一日遊', '多日行程', '交通資訊'];
+const PICON = { 臺鐵歷史: '📜', 元旦三天兩夜: '🎆', 鐵道: '🚂', 寺廟美食: '🏮', 一日遊: '🌿', 多日行程: '🧳', 交通資訊: '🚌' };
 
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const city = (g) => g.location.split('·')[0].trim();
@@ -107,7 +108,7 @@ const listHtml = head({
   </div>
   <div class="meta" id="meta" aria-live="polite">共 ${guides.length} 篇攻略</div>
 </section>
-${posters.length ? `<a class="wall-cta" href="posters/"><span>🖼</span><span><b>Michael 的旅遊海報牆</b><small>${posters.length} 張鐵道、寺廟美食、一日遊與多日行程海報，點開看大圖</small></span><span class="go">看海報 →</span></a>` : ''}
+${posters.length ? `<a class="wall-cta" href="posters/"><span>🖼</span><span><b>Michael 的旅遊海報牆</b><small>${posters.length} 張臺鐵歷史、鐵道、寺廟美食、一日遊與多日行程海報，點開看大圖</small></span><span class="go">看海報 →</span></a>` : ''}
 <main id="list" class="list grid">
 ${cards}
 <p class="empty" id="empty" hidden>找不到符合的攻略，換個關鍵字試試。</p>
@@ -196,9 +197,9 @@ if (posters.length) {
   const items = posters.map((p) => `<a class="pc" id="p-${p.id}" href="img/${p.id}.webp" data-id="${p.id}" data-c="${h(p.cat)}" data-city="${h(p.place.split(/[·・]/)[0].trim())}" data-s="${h([p.title, p.place, p.series, p.cat, p.text || ''].join(' '))}">
   <img src="img/${p.id}-s.webp" alt="${h(p.title)}" loading="lazy" width="360" height="${Math.round(p.h * 360 / p.w)}">
   <span>${p.series ? `<small>${h(p.series)}</small>` : ''}${h(p.title)}</span><em>${PICON[p.cat] || ''} ${h(p.place)}${p.text ? '・📝 附文字說明' : ''}</em></a>`).join('\n');
-  const data = Object.fromEntries(posters.map((p) => [p.id, { t: (p.series ? p.series + '｜' : '') + p.title, pl: p.place, g: p.guide && gById[p.guide] ? [p.guide, gById[p.guide].title] : null, x: p.text || '' }]));
+  const data = Object.fromEntries(posters.map((p) => [p.id, { t: (p.series ? p.series + '｜' : '') + p.title, pl: p.place, g: p.guide && gById[p.guide] ? ['../' + p.guide + '/', '看完整攻略：' + gById[p.guide].title] : p.link || null, x: p.text || '' }]));
   const html = head({ title: 'Michael 的旅遊海報牆', desc: `${posters.length} 張 Michael 親手整理的台灣旅遊海報：鐵道、寺廟美食散步、一日遊、三天兩夜行程與交通資訊，點開看大圖。`, url: `${SITE_URL}/guides/posters/`, image: `${SITE_URL}/og.png`, css: '/guides/guides.css' })
-    + top('Michael 的旅遊海報牆', `${posters.length} 張鐵道、寺廟美食、一日遊與多日行程海報，點開看大圖`,
+    + top('Michael 的旅遊海報牆', `${posters.length} 張臺鐵歷史、鐵道、寺廟美食、一日遊與多日行程海報，點開看大圖`,
       `\n  <nav class="tabs" id="tabs" role="tablist"><a class="tab-link" href="../">← 旅遊攻略</a>${[['', '全部'], ...PCATS.map((c) => [c, PICON[c] + ' ' + c])].map(([v, t], i) => `<button type="button" role="tab" data-v="${v}" aria-selected="${i === 0}">${t}</button>`).join('')}</nav>`) + `
 <section class="filters" aria-label="篩選">
   <div class="filters-in">
@@ -238,7 +239,7 @@ ${items}
     X.replaceChildren(); X.hidden = !d.x; document.getElementById('lbTx').hidden = !d.x; S.scrollTop = 0;
     if (d.x) { const hd = document.createElement('h2'); hd.textContent = '📝 海報文字說明'; X.append(hd);
       d.x.split('\\n').forEach((l, i) => { l = l.trim(); if (!l) return; const e = document.createElement(l.startsWith('## ') ? 'h3' : 'p'); e.textContent = l.replace(/^## /, ''); if (i === 0) e.className = 'lead'; X.append(e); }); }
-    if (d.g) { G.hidden = false; G.href = '../' + d.g[0] + '/'; G.textContent = '看完整攻略：' + d.g[1] + ' →'; } else G.hidden = true;
+    if (d.g) { G.hidden = false; G.href = d.g[0]; G.textContent = d.g[1] + ' →'; } else G.hidden = true;
     if (!lb.open) lb.showModal();
     history.replaceState(null, '', '?p=' + id);
   };
