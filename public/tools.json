@@ -17,7 +17,7 @@
     "path": "/guides/",
     "icon": "🚂",
     "title": "鐵道與不開車旅遊攻略",
-    "desc": "17 篇搭火車走讀路線＋186 張旅遊海報牆",
+    "desc": "17 篇搭火車走讀路線＋193 張旅遊海報牆",
     "changefreq": "monthly"
   },
   {
@@ -25,6 +25,13 @@
     "icon": "📜",
     "title": "臺鐵歷史演進 1887–2026",
     "desc": "十集圖文：騰雲號到臺鐵公司化，附年表與史料",
+    "changefreq": "monthly"
+  },
+  {
+    "path": "/train-numbers/",
+    "icon": "🔢",
+    "title": "臺鐵車次解密",
+    "desc": "尾數看方向、首碼看分類，七篇看懂車次編號",
     "changefreq": "monthly"
   }
 ]
