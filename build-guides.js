@@ -14,8 +14,8 @@ const guides = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'guides.json')
 // Michael 以前做的旅遊海報：data/posters.json，圖檔在 public/guides/posters/img/（<id>.webp 大圖、<id>-s.webp 縮圖）
 const posters = fs.existsSync(path.join(ROOT, 'data', 'posters.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'posters.json'), 'utf8')) : [];
 const postersOf = (id) => posters.filter((p) => p.guide === id);
-const PCATS = ['鐵道', '寺廟美食', '一日遊', '多日行程', '交通資訊'];
-const PICON = { 鐵道: '🚂', 寺廟美食: '🏮', 一日遊: '🌿', 多日行程: '🧳', 交通資訊: '🚌' };
+const PCATS = ['元旦三天兩夜', '鐵道', '寺廟美食', '一日遊', '多日行程', '交通資訊'];
+const PICON = { 元旦三天兩夜: '🎆', 鐵道: '🚂', 寺廟美食: '🏮', 一日遊: '🌿', 多日行程: '🧳', 交通資訊: '🚌' };
 
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const city = (g) => g.location.split('·')[0].trim();
