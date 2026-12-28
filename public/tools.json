@@ -14,6 +14,13 @@
     "changefreq": "weekly"
   },
   {
+    "path": "/taiwan-pass/",
+    "icon": "🎫",
+    "title": "Taiwan PASS 划算試算",
+    "desc": "台鐵三日券怎麼排最省，附台鐵班次與台灣好行查詢",
+    "changefreq": "monthly"
+  },
+  {
     "path": "/guides/",
     "icon": "🚂",
     "title": "鐵道與不開車旅遊攻略",

@@ -33,6 +33,10 @@
 
 兩者都由 `node build-series.js` 產生（設定在檔案開頭的 `SERIES`）。Markdown 裡「## 篇次｜標題（年代）」為一篇，篇內放 `![說明](rh01)` 這種海報 id；「## 目錄」會換成縮圖目錄；「# 大標」是系列分隔。海報圖與海報牆共用 `public/guides/posters/img/`，海報牆有對應分類，點大圖可連回專區該篇。新增系列：放好 md 與海報、在 `SERIES` 加一筆、`data/posters.json` 加海報、`public/tools.json` 加卡片。
 
+### Taiwan PASS 試算（/taiwan-pass/）
+
+網址：<https://michaeltravel.net/taiwan-pass/>。台鐵連續三日與 PASS 費用試算，附台鐵直達班次、台灣好行時刻與景點查詢。`public/taiwan-pass/` 是由獨立的試算專案產生（該專案的 `scripts/build-michaeltravel.cjs`），請不要直接改。班表是約 60 天的快照，每月要更新一次；每日排程不會更新這一頁。
+
 ## 需求
 
 - [Node.js](https://nodejs.org/) 18 以上（不需安裝任何套件）
