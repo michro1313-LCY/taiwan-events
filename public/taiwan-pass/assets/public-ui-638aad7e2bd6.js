@@ -20,6 +20,7 @@ $('source-details').innerHTML='<p>台鐵班表：'+esc(C.iso(cov.railFirst))+'�
 $('rail-date-range').textContent='已匯入班表：'+C.iso(cov.railFirst)+'～'+C.iso(cov.railLast)+'。可以選較遠日期先作預算規劃；本站未收錄班表不代表該日沒有車。只查直達列車，不含自動轉乘、即時誤點或座位保證。';
 $('rail-date').removeAttribute('min');$('rail-date').removeAttribute('max');
 $('station-options').innerHTML=D.stations.map(s=>'<option value="'+esc(stationValue(s.id))+'">'+esc(s.address)+'</option>').join('');
+$('qf-stations').innerHTML=D.stations.map(s=>'<option value="'+esc(s.name)+'"></option>').join('');
 let railDateTouched=false,lastToday=C.todayTaipei();
 $('rail-date').value=lastToday;
 function renderTimetableNotice(){
@@ -118,8 +119,52 @@ document.getElementById('planner').addEventListener('change',e=>{if(['trip-days'
 document.getElementById('planner').addEventListener('click',e=>{if(e.target.closest('[data-preset]'))syncBudgetDays();});
 $('attraction-city').innerHTML=options(cities(D.attractions.map(a=>a.city)),'全部19縣市');
 $('shuttle-city').innerHTML=options(cities(D.shuttles.map(r=>r.cityName)),'全部已收錄縣市');
+// 快速填車資
+let legs=[],qfDone=false,qfNote='';
+const passState=()=>window.TaiwanPassModel.getState();
+$('qf-days').innerHTML=Array.from({length:19},(_,i)=>'<option value="'+(i+3)+'">'+(i+3)+'天</option>').join('');
+function qfLeg(d,k){const x=legs[d][k];return '<div class="qf-leg" data-d="'+d+'" data-k="'+k+'"><input data-end="from" list="qf-stations" autocomplete="off" placeholder="出發站" aria-label="第'+(d+1)+'天第'+(k+1)+'段出發站" value="'+esc(x.from)+'"><span aria-hidden="true">→</span><input data-end="to" list="qf-stations" autocomplete="off" placeholder="到達站" aria-label="第'+(d+1)+'天第'+(k+1)+'段到達站" value="'+esc(x.to)+'">'+(k?'<button type="button" data-qf-remove aria-label="刪除這一段">✕</button>':'<span></span>')+'<p class="qf-note'+(x.bad?' warning':'')+'">'+esc(x.note||'')+'</p></div>';}
+function renderQuick(){
+ const s=passState();while(legs.length<s.n)legs.push([{from:'',to:''}]);
+ $('qf-days').value=s.n;if(['1250','850'].includes(s.passType))$('qf-ticket').value=s.passType;
+ $('qf-rows').innerHTML=legs.slice(0,s.n).map((day,d)=>'<div class="qf-day"><div class="qf-head"><strong>第'+(d+1)+'天'+(s.journeyDate?'｜'+C.shift(s.journeyDate,d).slice(5).replace('-','/'):'')+'</strong><button type="button" data-qf-add="'+d+'">＋加一段</button></div>'+day.map((_,k)=>qfLeg(d,k)).join('')+'</div>').join('');
+}
+function renderQuickResult(){
+ const el=$('qf-result');el.hidden=!qfDone;if(!qfDone)return;
+ const m=window.TaiwanPassModel.compute(),s=passState(),extra=m.separate-m.rail;
+ if(m.error){el.innerHTML='<p class="warning">'+esc(m.error)+'</p><p><a href="#budget">到完整試算調整</a></p>';return;}
+ el.innerHTML='<strong class="'+(m.diff>=0?'status':'warning')+'">'+(m.diff>0?'買PASS省 '+money(m.diff):m.diff<0?'分開買較省，PASS多付 '+money(-m.diff):'兩種一樣')+'</strong><p>分開買 '+money(m.separate)+'　PASS'+(m.extra?'＋另付車資':'')+' '+money(m.withPass)+'</p>'+(s.n>3||s.count>1?'<p>台鐵三日券用在：'+s.packs.slice(0,s.count).map(p=>'第'+p.rail+'～'+(p.rail+2)+'天').join('、')+'</p>':'')+(qfNote.includes('改為')?'<p>'+esc(qfNote)+'</p>':'')+'<p>'+(extra?'已計入都會與景區交通 '+money(extra)+'。':'目前只算台鐵。PASS還可各選1項都會與景區交通，有用到會更划算。')+' <a href="#packs-panel">'+(extra?'修改':'加上')+'都會／景區交通</a></p>';
+}
+function runQuick(){
+ const s=passState(),kind=Number($('qf-kind').value),ticket=$('qf-ticket').value==='850'?1:0,totals=[];let bad=0,used=0;
+ legs.slice(0,s.n).forEach((day,d)=>{totals[d]=0;day.forEach(x=>{
+  x.note='';x.bad=false;if(!x.from.trim()&&!x.to.trim())return;
+  try{const from=stationId(x.from),to=stationId(x.to);if(!from)throw new Error(x.from.trim()?'找不到出發站「'+x.from+'」，請從清單選':'請填出發站');if(!to)throw new Error(x.to.trim()?'找不到到達站「'+x.to+'」，請從清單選':'請填到達站');
+   const f=C.quickFare(D,{from,to,kind,ticket});totals[d]+=f.amount;used++;
+   x.note=money(f.amount)+'・'+f.kind+'・'+f.km+'公里'+(!f.direct?'。沒有直達車，先以'+f.kind+'票價估；要更準請按「＋加一段」分段填轉乘':f.changed?'（這段沒有所選車種直達車，改用'+f.kind+'票價）':'');
+  }catch(e){x.note=e.message;x.bad=true;bad++;}
+ });});
+ window.TaiwanPassModel.setPassType($('qf-ticket').value);renderQuick();
+ if(bad||!used){qfDone=false;renderQuickResult();$('qf-result').hidden=false;$('qf-result').innerHTML='<p class="warning">'+(bad?'有'+bad+'段還沒填好，請看上面的提示。':'請至少填一段出發站和到達站。')+'</p>';return;}
+ qfNote=window.TaiwanPassModel.fillFares(totals);syncBudgetDays();qfDone=true;renderQuickResult();$('qf-result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('qf-rows').addEventListener('change',e=>{const row=e.target.closest('.qf-leg');if(!row)return;e.stopPropagation();const d=Number(row.dataset.d),k=Number(row.dataset.k),x=legs[d][k];x[e.target.dataset.end]=e.target.value;x.note='';x.bad=false;
+ // 到達站自動接成下一段的出發站
+ if(e.target.dataset.end==='to'&&stationId(e.target.value)){const next=legs[d][k+1]||(legs[d+1]&&legs[d+1][0]);if(next&&(!next.from||next.auto)){next.from=e.target.value;next.auto=true;const nd=legs[d][k+1]?d:d+1,nk=legs[d][k+1]?k+1:0,input=$('qf-rows').querySelector('[data-d="'+nd+'"][data-k="'+nk+'"] [data-end="from"]');if(input)input.value=next.from;}}
+ if(e.target.dataset.end==='from')x.auto=false;row.querySelector('.qf-note').textContent='';qfDone=false;renderQuickResult();});
+$('qf-rows').addEventListener('click',e=>{const add=e.target.closest('[data-qf-add]'),del=e.target.closest('[data-qf-remove]');
+ if(add){const day=legs[Number(add.dataset.qfAdd)];day.push({from:day[day.length-1].to,to:'',auto:true});}
+ else if(del){const row=del.closest('.qf-leg');legs[Number(row.dataset.d)].splice(Number(row.dataset.k),1);}else return;qfDone=false;renderQuick();renderQuickResult();});
+$('qf-run').addEventListener('click',runQuick);
+$('qf-kind').addEventListener('change',()=>{if(qfDone)runQuick();});
+$('qf-ticket').addEventListener('change',()=>{if(qfDone)runQuick();else window.TaiwanPassModel.setPassType($('qf-ticket').value);});
+$('qf-days').addEventListener('change',()=>{window.TaiwanPassModel.setTripDays(Number($('qf-days').value));syncBudgetDays();renderQuick();if(qfDone)runQuick();});
+// 下方完整試算有改動時，這裡的天數與結果跟著更新
+document.getElementById('planner').addEventListener('change',e=>{if(e.target.closest('#quick-fare'))return;if(['trip-days','journey-date','pass-type'].includes(e.target.id))renderQuick();renderQuickResult();});
+document.getElementById('planner').addEventListener('click',e=>{if(e.target.closest('[data-preset]')){qfDone=false;renderQuick();}if(e.target.closest('[data-preset],#optimize,#optimize-fixed,[data-fare]')){qfNote='';renderQuickResult();}});
+renderQuick();
 // 網頁開著跨過午夜時，沒有手動改過的日期會跟著換成新的今天。
-function rollToday(){const now=C.todayTaipei();if(now===lastToday)return;lastToday=now;renderTimetableNotice();window.TaiwanPassModel.rollDate();syncBudgetDays();if(!railDateTouched)$('rail-date').value=now;searchRail();}
+function rollToday(){const now=C.todayTaipei();if(now===lastToday)return;lastToday=now;renderTimetableNotice();window.TaiwanPassModel.rollDate();syncBudgetDays();renderQuick();if(!railDateTouched)$('rail-date').value=now;searchRail();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollToday();});setInterval(rollToday,60000);
 renderTimetableNotice();syncBudgetDays();updateTowns();updateRoutes('R0071');searchRail();
 window.TaiwanPublicData={meta:D.meta,core:C,searchRail,getRailResults:()=>railRows,getData:()=>D};
