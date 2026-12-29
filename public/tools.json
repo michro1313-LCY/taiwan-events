@@ -21,6 +21,13 @@
     "changefreq": "monthly"
   },
   {
+    "path": "/youth-discount/",
+    "icon": "🎟️",
+    "title": "臺鐵青少年優惠查詢",
+    "desc": "未滿 19 歲最低 5 折，查哪天哪班車有優惠",
+    "changefreq": "monthly"
+  },
+  {
     "path": "/guides/",
     "icon": "🚂",
     "title": "鐵道與不開車旅遊攻略",

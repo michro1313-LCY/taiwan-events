@@ -37,6 +37,10 @@
 
 網址：<https://michaeltravel.net/taiwan-pass/>。台鐵連續三日與 PASS 費用試算，附台鐵直達班次、台灣好行時刻與景點查詢。`public/taiwan-pass/` 是由獨立的試算專案產生（該專案的 `scripts/build-michaeltravel.cjs`），請不要直接改。班表是約 60 天的快照，每月要更新一次；每日排程不會更新這一頁。
 
+### 臺鐵青少年優惠車次查詢（/youth-discount/）
+
+網址：<https://michaeltravel.net/youth-discount/>。選起訖站與日期，列出 5／7／8 折直達車次、時刻與票價。`public/youth-discount/` 由獨立的查詢專案產生（`build-michaeltravel.py`），請不要直接改。班表約 60 天，每月最後一天更新；每日排程不會更新這一頁。
+
 ## 需求
 
 - [Node.js](https://nodejs.org/) 18 以上（不需安裝任何套件）
