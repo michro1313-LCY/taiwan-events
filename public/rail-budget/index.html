@@ -53,6 +53,7 @@ button{cursor:pointer}.accent{border-color:var(--accent);color:var(--accent)}
 <p id="compare" role="status"></p>
 <p class="hint over" id="dayWarn" role="status"></p></section>
 <section><h2 data-en="Train journeys" data-ja="乗車区間" data-ko="열차 구간">車程</h2><div id="legs"></div>
+<p class="hint" id="youthNote" hidden></p>
 <button class="accent" id="add" data-en="＋ Add journey" data-ja="＋ 区間を追加" data-ko="＋ 구간 추가">＋ 新增車程</button>
 <p class="hint" data-en="TRA youth discount: travel dates 12 Jan 2027 – 11 Jan 2028, age 12 to under 19 on the travel date, selected reserved-seat trains of 50 km or more, 20%, 30% or 50% off depending on train and date. Choose a discount only after checking the train; the default is full fare. Bring original photo ID showing your date of birth." data-ja="台鉄の青少年割引：乗車日が2027年1月12日～2028年1月11日、乗車日に12歳以上19歳未満の方が対象。50km以上の指定された指定席列車に限り、列車と日付により20%・30%・50%引き。列車を確認してから割引を選んでください（初期設定は通常運賃）。生年月日が分かる写真付き身分証の原本をお持ちください。" data-ko="대만철도 청소년 할인: 승차일 2027년 1월 12일 ~ 2028년 1월 11일, 승차일 기준 만 12세 이상 19세 미만. 50km 이상의 지정된 좌석지정 열차에 한해 열차와 날짜에 따라 20%, 30%, 50% 할인됩니다. 열차를 확인한 후 할인을 선택하세요(기본값은 정상 요금). 생년월일이 표시된 사진 신분증 원본을 지참하세요.">台鐵青少年優惠：乘車日 2027/1/12～2028/1/11，乘車當天滿 12 歲、未滿 19 歲，限 50 公里以上的指定對號列車，依車次與日期為 5、7 或 8 折。請查到實際車次後再選折扣；預設以全價計算。乘車時須帶附照片與出生年月日的證件正本。</p>
 <p class="hint" data-en="Fares are one-way regular adult fares, without early-bird or student offers. TRA half fares are rounded estimates. TRA fares use the shortest distance; check the timetable for actual routes and train types." data-ja="運賃は大人片道の通常料金で、早割や学割は含みません。台鉄の半額運賃は四捨五入した概算です。台鉄は最短距離で計算します。実際の経路や車種は時刻表でご確認ください。" data-ko="요금은 성인 편도 정상 요금이며 얼리버드·학생 할인은 포함하지 않습니다. 대만철도 반값 요금은 반올림한 추정치입니다. 대만철도는 최단 거리로 계산하므로 실제 경로와 열차 종류는 시간표를 확인하세요.">票價為單程成人原價，未計早鳥、學生等優惠。台鐵半價以四捨五入估算。台鐵含全線及支線車站，依最短營業里程計價；實際路線或車種是否行駛，請查時刻表。</p></section>
@@ -190,7 +191,13 @@ function renderLegs(){
     f.append(p,d);el.append(g,f);box.append(el);
   });
 }
+function youthNote(){
+  const p=$('youthNote');p.hidden=!n(state.youth);p.textContent=T('青少年優惠 2027/1/12 起實施，折扣依乘車日期與班次而定，請先查詢該班車的實際折扣再選。','The youth discount starts on 12 January 2027. The rate depends on the travel date and the train, so check your train before choosing. ','青少年割引は2027年1月12日からです。割引率は乗車日と列車によって異なるため、ご利用の列車を確認してから選んでください。','청소년 할인은 2027년 1월 12일부터 시행됩니다. 할인율은 승차일과 열차에 따라 다르므로, 이용할 열차를 확인한 후 선택하세요. ');
+  const a=document.createElement('a');a.href='https://michaeltravel.net/youth-discount/';a.target='_blank';a.rel='noopener';a.style.color='var(--accent)';
+  a.textContent=T('查詢青少年優惠車次','Check youth-discount trains (page in Chinese)','青少年割引の列車を調べる（中国語ページ）','청소년 할인 열차 조회 (중국어 페이지)');p.append(' ',a);
+}
 function calc(){
+  youthNote();
   const A=n(state.adults),H=n(state.half),Y=n(state.youth),P=A+H+Y,days=Math.max(1,n(state.days));
   let rail=0,covered=0,used=0;report=[[T('項目','Item','項目','항목'),T('說明','Details','内容','내용'),T('金額','Amount (NT$)','金額（NT$）','금액 (NT$)')]];
   document.querySelectorAll('.price').forEach((el,i)=>{
