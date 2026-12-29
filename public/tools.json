@@ -28,6 +28,13 @@
     "changefreq": "monthly"
   },
   {
+    "path": "/rail-budget/",
+    "icon": "🧮",
+    "title": "台鐵高鐵旅遊預算計算機",
+    "desc": "車資住宿餐飲一次算・中文／English／日本語／한국어",
+    "changefreq": "monthly"
+  },
+  {
     "path": "/guides/",
     "icon": "🚂",
     "title": "鐵道與不開車旅遊攻略",

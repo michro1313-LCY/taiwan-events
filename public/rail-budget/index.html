@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台鐵高鐵旅遊預算計算機｜Michael的台灣旅遊攻略</title>
+<meta name="description" content="算台鐵、高鐵車資與住宿餐飲花費，支援周遊券比較與台鐵青少年優惠。"><link rel="canonical" href="https://michaeltravel.net/rail-budget/"><link rel="icon" href="/avatar.png"><link rel="apple-touch-icon" href="/avatar.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Michael的台灣旅遊攻略"><meta property="og:title" content="台鐵高鐵旅遊預算計算機"><meta property="og:description" content="算台鐵、高鐵車資與住宿餐飲花費，支援周遊券比較與台鐵青少年優惠。"><meta property="og:url" content="https://michaeltravel.net/rail-budget/"><meta property="og:locale" content="zh_TW">
+<style>.hub{padding:10px 0}.hub:empty{display:none}.hub-in{max-width:920px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px}.hub-t{align-self:center;color:var(--soft);font-size:13px;font-weight:700;white-space:nowrap}.hub-c{flex:1 1 200px;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.5}.hub-c:hover,.hub-c[aria-current=page]{border-color:var(--teal)}.hub-i{font-size:22px;line-height:1;flex:none}.hub-c b{display:block;font-size:14px}.hub-c small{display:block;color:var(--soft);font-size:13px}.fb-logo{width:26px;height:26px;border-radius:50%;background:#1877f2;color:#fff;font:700 18px/26px system-ui;text-align:center}@media(max-width:650px){.hub-t{flex-basis:100%}.hub-c{flex-basis:140px;padding:8px 10px}.hub-c small{display:none}.hub-c b{font-size:13px}.hub-c.hub-fb{flex:1 1 100%}}</style>
+<meta name="claude:search" content="台灣本島鐵道旅遊預算計算機。選擇台鐵或高鐵起訖站，加上住宿、餐飲等花費，算出總額與每人平均，可匯出 CSV。">
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#1f2933;--soft:#64748b;--teal:#24595e;--text:#1f2933;--muted:#64748b;--line:#dbe2ea;--accent:#c2410c;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:680px;margin:0 auto;padding:10px 20px 20px}
+.foot-in{max-width:640px;margin:0 auto;padding:0 0 24px;text-align:center;font-size:.85rem;color:var(--muted)}
+h1{font-size:1.4rem;margin:0 0 14px}h2{font-size:1rem;margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{font-size:.85rem;color:var(--muted)}
+input,select,button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.grid input,.grid select{display:block;width:100%}
+button{cursor:pointer}.accent{border-color:var(--accent);color:var(--accent)}
+.leg{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+.yd{margin-left:4px}.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.total{font-size:2rem;font-weight:700;color:var(--accent)}
+.line{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.over{color:var(--bad);font-weight:700}.hint{font-size:.82rem;color:var(--muted);margin:8px 0 0}
+</style>
+</head>
+<body>
+<nav class="hub" id="hub" aria-label="本站查詢工具"></nav>
+<main>
+<select id="lang" aria-label="Language" style="float:right"><option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option></select>
+<h1 data-en="🚄 Taiwan Rail Trip Budget Calculator" data-ja="🚄 台湾鉄道旅行の予算計算ツール" data-ko="🚄 대만 철도 여행 예산 계산기">🚄 台鐵・高鐵本島旅遊預算計算機</h1>
+<p class="hint" data-en="Visitors from abroad: senior and disability half fares are for Taiwan (ROC) citizens only, so count those travellers as adults. Foreign visitors can buy the TRA edition of Taiwan PASS and TR-PASS; the HSR edition is only for short-term foreign visitors. THSR's own tourist passes are not included." data-ja="海外からの旅行者の方へ：敬老・障害者の半額は台湾（中華民国）国民のみ対象のため、大人の人数に含めてください。Taiwan PASS 台鉄版とTR-PASSは外国人も購入できます。高鉄版は短期滞在の外国人旅行者限定です。高鉄会社が販売する外国人向け周遊券は、この計算に含まれていません。" data-ko="해외 여행객 안내: 경로·장애인 반값은 대만(중화민국) 국민만 해당되므로 성인 인원에 포함해 주세요. Taiwan PASS 대만철도판과 TR-PASS는 외국인도 구매할 수 있으며, 고속철판은 단기 체류 외국인 전용입니다. 고속철 회사가 판매하는 외국인 패스는 포함되어 있지 않습니다.">外籍旅客：敬老與愛心半價限中華民國國民，請改填全票人數。台鐵版 Taiwan PASS 與 TR-PASS 外籍旅客可購買；高鐵版限短期入境外籍旅客。高鐵公司自售的外籍旅客周遊券未納入本計算機。</p>
+<section><h2 data-en="Travellers" data-ja="旅行者" data-ko="여행자">旅客</h2>
+<div class="grid">
+<label data-en="Adults (full fare)" data-ja="大人（通常運賃）" data-ko="성인 (정상 요금)">全票人數<input id="adults" type="number" min="0"></label>
+<label data-en="Half fare (child under 12 / senior / disability)" data-ja="半額（12歳未満・敬老・障害者）" data-ko="반값 (12세 미만·경로·장애인)">半價人數（未滿12歲兒童/敬老/愛心）<input id="half" type="number" min="0"></label>
+<label data-en="Youths (age 12–18)" data-ja="青少年（12～18歳）" data-ko="청소년 (12~18세)">青少年人數（12～18歲）<input id="youth" type="number" min="0"></label>
+<label data-en="Days" data-ja="旅行日数" data-ko="여행 일수">旅遊天數<input id="days" type="number" min="1"></label>
+<label data-en="Budget (NT$)" data-ja="予算（NT$）" data-ko="예산 (NT$)">預算上限（元）<input id="budget" type="number" min="0" step="500"></label>
+</div></section>
+<section><h2 data-en="3-Day Pass" data-ja="3日間周遊券" data-ko="3일 패스">3 日周遊券</h2>
+<div class="grid">
+<label data-en="Pass" data-ja="周遊券" data-ko="패스">票券<select id="passType"><option value="" data-en="None" data-ja="使わない" data-ko="사용 안 함">不使用</option><option value="tr" data-en="TR-PASS (TRA trains only)" data-ja="TR-PASS（台鉄のみ）" data-ko="TR-PASS (대만철도 전용)">TR-PASS（只含台鐵）</option><option value="tw" data-en="Taiwan PASS (TRA edition)" data-ja="Taiwan PASS 台鉄版" data-ko="Taiwan PASS 대만철도판">Taiwan PASS 台鐵版</option><option value="hsr" data-en="Taiwan PASS (HSR edition, foreign visitors only)" data-ja="Taiwan PASS 高鉄版（外国人旅行者限定）" data-ko="Taiwan PASS 고속철판 (외국인 여행객 전용)">Taiwan PASS 高鐵版（限外籍旅客）</option></select></label>
+<label data-en="Adult pass price" data-ja="大人の券の価格" data-ko="성인 패스 가격">成人券價<input id="passAdult" type="number" min="0"></label>
+<label data-en="Child/senior pass price" data-ja="子ども・敬老の券の価格" data-ko="어린이·경로 패스 가격">兒童/敬老券價<input id="passHalf" type="number" min="0"></label>
+</div>
+<p class="hint" data-en="Regular prices (no limited-time offers); you can edit them. Journeys marked for the pass must fall within 3 consecutive days. Some trains require a seat reservation; tourist trains and business class are excluded. Check official eligibility rules." data-ja="通常価格（期間限定の割引は含みません）。金額は変更できます。周遊券を使う区間は連続3日以内にしてください。一部の列車は座席指定が必要で、観光列車とビジネス車両は対象外です。利用資格は公式の案内をご確認ください。" data-ko="정상 가격(기간 한정 할인 제외)이며 금액은 수정할 수 있습니다. 패스를 사용하는 구간은 연속 3일 이내여야 합니다. 일부 열차는 좌석 예약이 필요하며, 관광열차와 비즈니스 객차는 제외됩니다. 이용 자격은 공식 안내를 확인하세요.">原價（不含限時優惠），金額可修改。勾選「使用周遊券」的車程須落在連續 3 天內。部分指定列車須先劃位，觀光列車與商務車廂不適用；兒童/敬老資格依官方規定。</p>
+<p class="hint" id="passNote"></p>
+<p id="compare" role="status"></p>
+<p class="hint over" id="dayWarn" role="status"></p></section>
+<section><h2 data-en="Train journeys" data-ja="乗車区間" data-ko="열차 구간">車程</h2><div id="legs"></div>
+<button class="accent" id="add" data-en="＋ Add journey" data-ja="＋ 区間を追加" data-ko="＋ 구간 추가">＋ 新增車程</button>
+<p class="hint" data-en="TRA youth discount: travel dates 12 Jan 2027 – 11 Jan 2028, age 12 to under 19 on the travel date, selected reserved-seat trains of 50 km or more, 20%, 30% or 50% off depending on train and date. Choose a discount only after checking the train; the default is full fare. Bring original photo ID showing your date of birth." data-ja="台鉄の青少年割引：乗車日が2027年1月12日～2028年1月11日、乗車日に12歳以上19歳未満の方が対象。50km以上の指定された指定席列車に限り、列車と日付により20%・30%・50%引き。列車を確認してから割引を選んでください（初期設定は通常運賃）。生年月日が分かる写真付き身分証の原本をお持ちください。" data-ko="대만철도 청소년 할인: 승차일 2027년 1월 12일 ~ 2028년 1월 11일, 승차일 기준 만 12세 이상 19세 미만. 50km 이상의 지정된 좌석지정 열차에 한해 열차와 날짜에 따라 20%, 30%, 50% 할인됩니다. 열차를 확인한 후 할인을 선택하세요(기본값은 정상 요금). 생년월일이 표시된 사진 신분증 원본을 지참하세요.">台鐵青少年優惠：乘車日 2027/1/12～2028/1/11，乘車當天滿 12 歲、未滿 19 歲，限 50 公里以上的指定對號列車，依車次與日期為 5、7 或 8 折。請查到實際車次後再選折扣；預設以全價計算。乘車時須帶附照片與出生年月日的證件正本。</p>
+<p class="hint" data-en="Fares are one-way regular adult fares, without early-bird or student offers. TRA half fares are rounded estimates. TRA fares use the shortest distance; check the timetable for actual routes and train types." data-ja="運賃は大人片道の通常料金で、早割や学割は含みません。台鉄の半額運賃は四捨五入した概算です。台鉄は最短距離で計算します。実際の経路や車種は時刻表でご確認ください。" data-ko="요금은 성인 편도 정상 요금이며 얼리버드·학생 할인은 포함하지 않습니다. 대만철도 반값 요금은 반올림한 추정치입니다. 대만철도는 최단 거리로 계산하므로 실제 경로와 열차 종류는 시간표를 확인하세요.">票價為單程成人原價，未計早鳥、學生等優惠。台鐵半價以四捨五入估算。台鐵含全線及支線車站，依最短營業里程計價；實際路線或車種是否行駛，請查時刻表。</p></section>
+<section><h2 data-en="Other costs (NT$)" data-ja="その他の費用（NT$）" data-ko="기타 비용 (NT$)">其他花費（元）</h2>
+<div class="grid">
+<label data-en="Lodging (all rooms, per night)" data-ja="宿泊費（全室・1泊）" data-ko="숙박비 (전체 객실, 1박)">住宿（全部房間/晚）<input id="hotel" type="number" min="0"></label>
+<label data-en="Meals (per person per day)" data-ja="食費（1人1日）" data-ko="식비 (1인 1일)">餐飲（每人每天）<input id="meal" type="number" min="0"></label>
+<label data-en="Local transit (per person per day)" data-ja="市内交通費（1人1日）" data-ko="시내 교통비 (1인 1일)">市區交通（每人每天）<input id="local" type="number" min="0"></label>
+<label data-en="Tickets & misc. (whole trip)" data-ja="入場料・雑費（旅行全体）" data-ko="입장료·잡비 (전체 일정)">門票與雜支（整趟）<input id="other" type="number" min="0"></label>
+</div><p class="hint" data-en="Nights are counted as days minus 1." data-ja="宿泊数は日数から1を引いて計算します。" data-ko="숙박 수는 여행 일수에서 1을 뺀 값입니다.">住宿晚數以天數減 1 計算。</p></section>
+<section aria-live="polite"><h2 data-en="Estimate" data-ja="試算結果" data-ko="예상 비용">試算結果</h2>
+<div class="total" id="total"></div><p id="status"></p><div id="sum"></div></section>
+<button class="accent" id="export" data-en="⬇ Export CSV" data-ja="⬇ CSVを書き出す" data-ko="⬇ CSV 내보내기">⬇ 匯出 CSV</button> <button id="reset" data-en="Clear all" data-ja="すべて消去" data-ko="모두 지우기">清空全部</button>
+<p class="hint" id="msg" role="status"></p>
+<p class="hint" data-en="Fares checked 29 Dec 2026. THSR fares from the official website; TRA fares calculated from published distance rates and station mileage (data dated 15 Nov 2026). Official booking systems prevail." data-ja="運賃確認日：2026/12/29。高鉄は公式サイト、台鉄は公表されている距離運賃率と駅間距離（2026/11/15のデータ）から計算しています。最終的な金額は公式の予約システムをご確認ください。" data-ko="요금 확인일: 2026/12/29. 고속철 요금은 공식 웹사이트, 대만철도 요금은 공개된 거리 요율과 역간 거리(2026/11/15 자료)로 계산했습니다. 최종 금액은 공식 예약 시스템을 기준으로 합니다.">票價查詢日期：2026/12/29。高鐵取自台灣高鐵官網；台鐵依公開的分段費率與車站里程（取自 GitHub 整理的交通部資料，2026/11/15）計算。購票以官方系統為準。</p>
+</main>
+<footer><div class="foot-in"><a href="/" data-en="Back to Michael&#39;s Taiwan Travel Guide" data-ja="Michaelの台湾旅行ガイドに戻る" data-ko="Michael의 대만 여행 가이드로 돌아가기">回到 Michael的台灣旅遊攻略首頁</a></div></footer>
+<script>
+const HS=['南港','台北','板橋','桃園','新竹','苗栗','台中','彰化','雲林','嘉義','台南','左營'];
+// 下三角票價表：第 n 列是第 n+1 站到前面各站
+const tri=t=>t.split(';').map(r=>r.split(',').map(Number));
+const HSR={
+ reserved:tri('40;70,40;200,160,130;330,290,260,130;480,430,400,280,140;750,700,670,540,410,270;870,820,790,670,540,390,130;970,930,900,780,640,500,230,110;1120,1080,1050,920,790,640,380,250,150;1390,1350,1320,1190,1060,920,650,530,420,280;1530,1490,1460,1330,1200,1060,790,670,560,410,140'),
+ free:tri('35;65,35;190,155,125;320,280,250,125;465,415,385,270,135;725,675,645,520,395,260;840,795,765,645,520,375,125;940,900,870,755,620,485,220,105;1085,1045,1015,890,765,620,365,240,145;1345,1305,1280,1150,1025,890,630,510,405,270;1480,1445,1415,1290,1160,1025,765,645,540,395,135')};
+// 台鐵路線資料：[站名, 累計里程(公里)]
+const LINES=[["西部幹線 基隆－竹南",[["基隆",0],["三坑",1.5],["八堵",3.9],["七堵",6.2],["百福",8.9],["五堵",11.9],["汐止",13.3],["汐科",14.6],["南港",19.3],["松山",22.1],["臺北",28.5],["臺北-環島",28.5],["萬華",31.3],["板橋",35.7],["浮洲",38.1],["樹林",41.1],["南樹林",43.1],["山佳",45],["鶯歌",49.4],["鳳鳴",54.4],["桃園",57.6],["內壢",63.5],["中壢",67.5],["平鎮",69],["埔心",73.3],["楊梅",77.3],["富岡",84.1],["新富",85.8],["北湖",87.3],["湖口",89.8],["新豐",96],["竹北",100.8],["北新竹",105.2],["新竹",106.6],["三姓橋",111.4],["香山",114.6],["崎頂",120.8],["竹南",125.3]]],["西部幹線 山線 竹南－彰化",[["竹南",125.3],["造橋",130.7],["豐富",136.6],["苗栗",140.6],["南勢",147.2],["銅鑼",151.4],["三義",158.8],["泰安",169.7],["后里",172.3],["豐原",179],["栗林",181.6],["潭子",184.1],["頭家厝",186],["松竹",187.7],["太原",189.5],["精武",191.2],["臺中",193.1],["五權",195.3],["大慶",197.4],["烏日",200.5],["新烏日",201.4],["成功",203.8],["彰化",210.9]]],["西部幹線 海線",[["竹南",0],["談文",4.5],["大山",11.3],["後龍",15],["龍港",18.6],["白沙屯",26.7],["新埔",29.8],["通霄",35.6],["苑裡",41.7],["日南",49.4],["大甲",54.1],["臺中港",59.3],["清水",65.3],["沙鹿",68.5],["龍井",73.1],["大肚",78.1],["追分",83.1],["彰化",90.3]]],["西部幹線 彰化－高雄",[["彰化",210.9],["花壇",217.5],["大村",222.1],["員林",225.6],["永靖",229.1],["社頭",232.8],["田中",237.1],["二水",242.9],["林內",251],["石榴",255.8],["斗六",260.6],["斗南",268.2],["石龜",272.1],["大林",276.7],["民雄",282.5],["嘉北",289.2],["嘉義",291.8],["水上",298.4],["南靖",301],["後壁",307],["新營",314.7],["柳營",318],["林鳳營",321.9],["隆田",327.4],["拔林",329.6],["善化",334.2],["南科",337.1],["新市",341.8],["永康",346.8],["大橋",350.5],["臺南",353.2],["保安",360.8],["仁德",362.2],["中洲",364.7],["大湖",367.6],["路竹",370.6],["岡山",378.4],["橋頭",382],["楠梓",386.2],["新左營",391.3],["左營",393.3],["內惟",394.4],["美術館",396.1],["鼓山",397.3],["三塊厝",399],["高雄",399.9]]],["西部幹線 高雄－屏東",[["高雄",399.9],["民族",401.2],["科工館",402.3],["正義",404.1],["鳳山",405.4],["後庄",409.3],["九曲堂",413.5],["六塊厝",418.5],["屏東",420.8]]],["南迴・屏東線 屏東－臺東",[["屏東",0],["歸來",2.6],["麟洛",4.9],["西勢",7.3],["竹田",11],["潮州",15],["崁頂",19.9],["南州",22.3],["鎮安",26.1],["林邊",29.2],["佳冬",33.1],["東海",36.2],["枋寮",40.3],["加祿",45.6],["內獅",49.1],["枋山",53.9],["枋野",60.8],["大武",84.1],["瀧溪",95.8],["金崙",104.2],["太麻里",115.1],["知本",126.8],["康樂",133.9],["臺東",138.4]]],["東部幹線 八堵－臺東",[["八堵",0],["暖暖",1.6],["四腳亭",3.9],["瑞芳",8.9],["猴硐",13.5],["三貂嶺",16],["牡丹",19.5],["雙溪",22.9],["貢寮",28.2],["福隆",32],["石城",37.4],["大里",40.1],["大溪",44.8],["龜山",49.4],["外澳",52.9],["頭城",56.6],["頂埔",58.8],["礁溪",62.9],["四城",67.6],["宜蘭",71.3],["二結",77.1],["中里",78.3],["羅東",80.1],["冬山",85.1],["新馬",89.3],["蘇澳新",90.2],["永樂",95.4],["東澳",101.1],["南澳",109.1],["武塔",112.8],["漢本",125.7],["和平",130.1],["和仁",138],["崇德",148],["新城",153.3],["景美",158.6],["北埔",165.1],["花蓮",169.7],["吉安",173.2],["志學",182],["平和",185],["壽豐",186.8],["豐田",189.6],["林榮新光",195.8],["南平",198],["鳳林",202.2],["萬榮",207.1],["光復",212.7],["大富",220.2],["富源",223.4],["瑞穗",232.5],["三民",241.9],["玉里",252.7],["東里",259.5],["東竹",265.5],["富里",271.6],["池上",278.4],["海端",284.1],["關山",290.6],["瑞和",298.1],["瑞源",300.8],["鹿野",306.3],["山里",312.4],["臺東",320.6]]],["蘇澳支線",[["蘇澳新",0],["蘇澳",3.3]]],["平溪線",[["三貂嶺",0],["大華",3.6],["十分",6.4],["望古",8.1],["嶺腳",10.2],["平溪",11.2],["菁桐",12.9]]],["深澳線",[["瑞芳",0],["海科館",4.3],["八斗子",4.7]]],["內灣線",[["北新竹",0],["千甲",2.2],["新莊",5.2],["竹中",6.5],["上員",9.2],["榮華",13.6],["竹東",15.2],["橫山",18.7],["九讚頭",20.7],["合興",22.9],["富貴",24.3],["內灣",26.5]]],["六家線",[["竹中",0],["六家",3.1]]],["集集線",[["二水",0],["源泉",3],["濁水",10.8],["龍泉",15.7],["集集",20],["水里",27.4],["車埕",29.6]]],["沙崙線",[["中洲",0],["長榮大學",2.6],["沙崙",5.7]]],["成追線",[["成功",0],["追分",2.2]]]];
+const G={};
+LINES.forEach(([,st])=>st.forEach(([name,km],i)=>{
+  G[name]??={};
+  if(!i)return;
+  const [prev,pk]=st[i-1],d=Math.abs(km-pk);
+  G[name][prev]=G[prev][name]=Math.min(d,G[prev][name]??Infinity);
+}));
+// 兩站最短營業里程
+function distance(a,b){
+  const D={[a]:0},todo=new Set([a]);
+  while(todo.size){
+    let u;for(const x of todo)if(u===undefined||D[x]<D[u])u=x;
+    todo.delete(u);
+    if(u===b)break;
+    for(const [v,w] of Object.entries(G[u]))if(D[u]+w<(D[v]??Infinity)-1e-9){D[v]=D[u]+w;todo.add(v)}
+  }
+  return Math.round(D[b]*10)/10;
+}
+// 每公里費率：50、100、200、300 公里分段遞減
+const RATES={express:[3.39,2.98,2.81,2.37,2.20],chukuang:[2.61,2.30,2.17,1.83,1.70],local:[2.18,1.92,1.81,1.53,1.42]};
+function traFare(km,cls){
+  km=Math.max(km,10);let t=0,lo=0;
+  [50,100,200,300,Infinity].forEach((hi,i)=>{if(km>lo)t+=(Math.min(km,hi)-lo)*RATES[cls][i];lo=hi});
+  return Math.floor(t+0.5+1e-7);
+}
+const BRANCH=new Set(LINES.filter(([g])=>/平溪|深澳|內灣|六家|集集|沙崙/.test(g)).flatMap(([,st])=>st.map(x=>x[0])));
+['瑞芳','三貂嶺','北新竹','竹中','二水','中洲'].forEach(x=>BRANCH.delete(x));
+BRANCH.add('竹中');
+const CLS_ALL={zh:{hsr:{reserved:'指定席（對號座）',free:'自由席（自由座）'},tra:{express:'自強號',chukuang:'莒光號',local:'區間車'}},
+ en:{hsr:{reserved:'Reserved seat',free:'Non-reserved seat'},tra:{express:'Tze-Chiang (express)',chukuang:'Chu-Kuang',local:'Local train'}},
+ ja:{hsr:{reserved:'指定席',free:'自由席'},tra:{express:'自強号（特急）',chukuang:'莒光号（急行）',local:'区間車（普通）'}},
+ ko:{hsr:{reserved:'지정석',free:'자유석'},tra:{express:'쯔창호(특급)',chukuang:'쥐광호(급행)',local:'구간차(보통)'}}};
+function fare(l){
+  if(l.from===l.to) return 0;
+  if(l.mode==='tra') return traFare(distance(l.from,l.to),l.cls);
+  const a=HS.indexOf(l.from), b=HS.indexOf(l.to);
+  return HSR[l.cls][Math.max(a,b)-1][Math.min(a,b)];
+}
+const halfFare=(l,f)=>l.mode==='hsr'?Math.floor(f/10)*5:Math.round(f/2);
+const defaults=()=>({youth:0,passType:'',passAdult:'',passHalf:'',adults:2,half:0,days:3,budget:20000,hotel:2500,meal:800,local:200,other:1000,
+  legs:[{mode:'hsr',from:'台北',to:'台南',cls:'reserved',round:false,day:1},{mode:'tra',from:'臺南',to:'高雄',cls:'local',round:false,day:2},{mode:'hsr',from:'左營',to:'台北',cls:'reserved',round:false,day:3}]});
+const PRICES={tr:[2400,1200],tw:[2500,1700],hsr:[2800,1700]},PASSNAME={tr:'TR-PASS 3-day',tw:'Taiwan PASS (TRA)',hsr:'Taiwan PASS (HSR)'};
+const KEY='rail-budget-v1', FIELDS=['adults','half','youth','days','budget','hotel','meal','local','other','passType','passAdult','passHalf'];
+let state=defaults();
+try{const s=JSON.parse(localStorage.getItem(KEY));
+  if(s&&Array.isArray(s.legs)){
+    s.legs.forEach(l=>{if(l.mode==='tra'){l.from=l.from.replace(/^台/,'臺');l.to=l.to.replace(/^台/,'臺')}});
+    state={youth:'',passType:'',passAdult:'',passHalf:'',...s}}}catch(e){}
+const NAV=navigator.language||'zh';
+let LANG=NAV.startsWith('zh')?'zh':NAV.startsWith('ja')?'ja':NAV.startsWith('ko')?'ko':'en';
+try{LANG=localStorage.getItem('rail-lang')||LANG}catch(e){}
+const Q=new URLSearchParams(location.search).get('lang');if(['zh','en','ja','ko'].includes(Q))LANG=Q;
+const T=(zh,en,ja,ko)=>({en,ja,ko})[LANG]??zh;
+const EN={"成功":"Chenggong","追分":"Zhuifen","八堵":"Badu","暖暖":"Nuannuan","四腳亭":"Sijiaoting","瑞芳":"Ruifang","猴硐":"Houtong","三貂嶺":"Sandiaoling","牡丹":"Mudan","雙溪":"Shuangxi","貢寮":"Gongliao","福隆":"Fulong","石城":"Shicheng","大里":"Dali","大溪":"Daxi","龜山":"Guishan","外澳":"Wai'ao","頭城":"Toucheng","頂埔":"Dingpu","礁溪":"Jiaoxi","四城":"Sicheng","宜蘭":"Yilan","二結":"Erjie","中里":"Zhongli_Yilan","羅東":"Luodong","冬山":"Dongshan","新馬":"Xinma","蘇澳新":"Su'aoxin","永樂":"Yongle","東澳":"Dong'ao","南澳":"Nan'ao","武塔":"Wuta","漢本":"Hanben","和平":"Heping","和仁":"Heren","崇德":"Chongde","新城":"Xincheng","景美":"Jingmei","北埔":"Beipu","花蓮":"Hualien","吉安":"Ji'an","志學":"Zhixue","平和":"Pinghe","壽豐":"Shoufeng","豐田":"Fengtian","林榮新光":"Linrong Shin Kong","南平":"Nanping","鳳林":"Fenglin","萬榮":"Wanrong","光復":"Guangfu","大富":"Dafu","富源":"Fuyuan","瑞穗":"Ruisui","三民":"Sanmin","玉里":"Yuli","東里":"Dongli","東竹":"Dongzhu","富里":"Fuli","池上":"Chishang","海端":"Haiduan","關山":"Guanshan","瑞和":"Ruihe","瑞源":"Ruiyuan","鹿野":"Luye","山里":"Shanli","臺東":"Taitung","二水":"Ershui","源泉":"Yuanquan","濁水":"Zhuoshui","龍泉":"Longquan","集集":"Jiji","水里":"Shuili","車埕":"Checheng","竹中":"Zhuzhong","六家":"Liujia","北新竹":"North Hsinchu","千甲":"Qianjia","新莊":"Xinzhuang","上員":"Shangyuan","榮華":"Ronghua","竹東":"Zhudong","橫山":"Hengshan","九讚頭":"Jiuzantou","合興":"Hexing","富貴":"Fugui","內灣":"Neiwan","大華":"Dahua","十分":"Shifen","望古":"Wanggu","嶺腳":"Lingjiao","平溪":"Pingxi","菁桐":"Jingtong","海科館":"Haikeguan","八斗子":"Badouzi","中洲":"Zhongzhou","長榮大學":"Chang Jung Christian University","沙崙":"Shalun","屏東":"Pingtung","歸來":"Guilai","麟洛":"Linluo","西勢":"Xishi","竹田":"Zhutian","潮州":"Chaozhou","崁頂":"Kanding","南州":"Nanzhou","鎮安":"Zhen'an","林邊":"Linbian","佳冬":"Jiadong","東海":"Donghai","枋寮":"Fangliao","加祿":"Jialu","內獅":"Neishi","枋山":"Fangshan","枋野":"Fangye","大武":"Dawu","瀧溪":"Longxi","金崙":"Jinlun","太麻里":"Taimali","知本":"Zhiben","康樂":"Kangle","蘇澳":"Su'ao","基隆":"Keelung","三坑":"Sankeng","七堵":"Qidu","百福":"Baifu","五堵":"Wudu","汐止":"Xizhi","汐科":"Xike","南港":"Nangang","松山":"Songshan","臺北":"Taipei","臺北-環島":"Taipei Surround Island","萬華":"Wanhua","板橋":"Banqiao","浮洲":"Fuzhou","樹林":"Shulin","南樹林":"South Shulin","山佳":"Shanjia","鶯歌":"Yingge","鳳鳴":"Fengming","桃園":"Taoyuan","內壢":"Neili","中壢":"Zhongli_Taoyuan","平鎮":"Pingzhen","埔心":"Puxin","楊梅":"Yangmei","富岡":"Fugang","新富":"Xinfu","北湖":"Beihu","湖口":"Hukou","新豐":"Xinfeng","竹北":"Zhubei","新竹":"Hsinchu","三姓橋":"Sanxingqiao","香山":"Xiangshan","崎頂":"Qiding","竹南":"Zhunan","造橋":"Zaoqiao","豐富":"Fengfu","苗栗":"Miaoli","南勢":"Nanshi","銅鑼":"Tongluo","三義":"Sanyi","泰安":"Tai'an","后里":"Houli","豐原":"Fengyuan","栗林":"Lilin","潭子":"Tanzi","頭家厝":"Toujiacuo","松竹":"Songzhu","太原":"Taiyuan","精武":"Jingwu","臺中":"Taichung","五權":"Wuquan","大慶":"Daqing","烏日":"Wuri","新烏日":"Xinwuri","彰化":"Changhua","花壇":"Huatan","大村":"Dacun","員林":"Yuanlin","永靖":"Yongjing","社頭":"Shetou","田中":"Tianzhong","林內":"Linnei","石榴":"Shiliu","斗六":"Douliu","斗南":"Dounan","石龜":"Shigui","大林":"Dalin","民雄":"Minxiong","嘉北":"Jiabei","嘉義":"Chiayi","水上":"Shuishang","南靖":"Nanjing","後壁":"Houbi","新營":"Xinying","柳營":"Liuying","林鳳營":"Linfengying","隆田":"Longtian","拔林":"Balin","善化":"Shanhua","南科":"Nanke","新市":"Xinshi","永康":"Yongkang","大橋":"Daqiao","臺南":"Tainan","保安":"Bao'an","仁德":"Rende","大湖":"Dahu","路竹":"Luzhu","岡山":"Gangshan","橋頭":"Qiaotou","楠梓":"Nanzi","新左營":"Xinzuoying","左營":"Zuoying","內惟":"Neiwei","美術館":"Museum of Fine Arts","鼓山":"Gushan","三塊厝":"Sankuaicuo","高雄":"Kaohsiung","民族":"Minzu","科工館":"Science And Technology Museum","正義":"Zhengyi","鳳山":"Fongshan","後庄":"Houzhuang","九曲堂":"Jiuqutang","六塊厝":"Liukuaicuo","談文":"Tanwen","大山":"Dashan","後龍":"Houlong","龍港":"Longgang","白沙屯":"Baishatun","新埔":"Xinpu","通霄":"Tongxiao","苑裡":"Yuanli","日南":"Rinan","大甲":"Dajia","臺中港":"Taichung Port","清水":"Qingshui","沙鹿":"Shalu","龍井":"Longjing","大肚":"Dadu","台北":"Taipei","台中":"Taichung","雲林":"Yunlin","台南":"Tainan"};
+const GROUP_EN={"西部幹線 基隆－竹南":"West Line: Keelung–Zhunan","西部幹線 山線 竹南－彰化":"West Line (Mountain): Zhunan–Changhua","西部幹線 海線":"West Line (Coast)","西部幹線 彰化－高雄":"West Line: Changhua–Kaohsiung","西部幹線 高雄－屏東":"West Line: Kaohsiung–Pingtung","南迴・屏東線 屏東－臺東":"South Link: Pingtung–Taitung","東部幹線 八堵－臺東":"East Line: Badu–Taitung","蘇澳支線":"Su'ao Branch","平溪線":"Pingxi Line","深澳線":"Shen'ao Line","內灣線":"Neiwan Line","六家線":"Liujia Line","集集線":"Jiji Line","沙崙線":"Shalun Line","成追線":"Chengzhui Line"};
+const JA={"成功":"成功","追分":"追分","八堵":"八堵","暖暖":"暖暖","四腳亭":"四脚亭","瑞芳":"瑞芳","猴硐":"侯硐","三貂嶺":"三貂嶺","牡丹":"牡丹","雙溪":"双渓","貢寮":"貢寮","福隆":"福隆","石城":"石城","大里":"大里","大溪":"大渓","龜山":"亀山","外澳":"外澳","頭城":"頭城","頂埔":"頂埔","礁溪":"礁渓","四城":"四城","宜蘭":"宜蘭","二結":"二結","中里":"中里","羅東":"羅東","冬山":"冬山","新馬":"新馬","蘇澳新":"蘇澳新","永樂":"永楽","東澳":"東澳","南澳":"南澳","武塔":"武塔","漢本":"漢本","和平":"和平","和仁":"和仁","崇德":"崇徳","新城":"新城","景美":"景美","北埔":"北埔","花蓮":"花蓮","吉安":"吉安","志學":"志学","平和":"平和","壽豐":"寿豊","豐田":"豊田","林榮新光":"林栄新光","南平":"南平","鳳林":"鳳林","萬榮":"萬栄","光復":"光復","大富":"大富","富源":"富源","瑞穗":"瑞穂","三民":"三民","玉里":"玉里","東里":"東里","東竹":"東竹","富里":"富里","池上":"池上","海端":"海端","關山":"関山","瑞和":"瑞和","瑞源":"瑞源","鹿野":"鹿野","山里":"山里","臺東":"台東","二水":"二水","源泉":"源泉","濁水":"濁水","龍泉":"龍泉","集集":"集集","水里":"水里","車埕":"車埕","竹中":"竹中","六家":"六家","北新竹":"北新竹","千甲":"千甲","新莊":"新荘","上員":"上員","榮華":"栄華","竹東":"竹東","橫山":"横山","九讚頭":"九讃頭","合興":"合興","富貴":"富貴","內灣":"内湾","大華":"大華","十分":"十分","望古":"望古","嶺腳":"嶺脚","平溪":"平渓","菁桐":"菁桐","海科館":"海科館","八斗子":"八斗子","中洲":"中洲","長榮大學":"長栄大学","沙崙":"沙崙","屏東":"屏東","歸來":"帰来","麟洛":"麟洛","西勢":"西勢","竹田":"竹田","潮州":"潮州","崁頂":"崁頂","南州":"南州","鎮安":"鎮安","林邊":"林辺","佳冬":"佳冬","東海":"東海","枋寮":"枋寮","加祿":"加禄","內獅":"内獅","枋山":"枋山","枋野":"枋野","大武":"大武","瀧溪":"瀧渓","金崙":"金崙","太麻里":"太麻里","知本":"知本","康樂":"康楽","蘇澳":"蘇澳","基隆":"基隆","三坑":"三坑","七堵":"七堵","百福":"百福","五堵":"五堵","汐止":"汐止","汐科":"汐科","南港":"南港","松山":"松山","臺北":"台北","臺北-環島":"台北サラウンドアイランド","萬華":"萬華","板橋":"板橋","浮洲":"浮洲","樹林":"樹林","南樹林":"南樹林","山佳":"山佳","鶯歌":"鶯歌","鳳鳴":"鳳鳴","桃園":"桃園","內壢":"内壢","中壢":"中壢","平鎮":"平鎮","埔心":"埔心","楊梅":"楊梅","富岡":"富岡","新富":"新富","北湖":"北湖","湖口":"湖口","新豐":"新豊","竹北":"竹北","新竹":"新竹","三姓橋":"三姓橋","香山":"香山","崎頂":"崎頂","竹南":"竹南","造橋":"造橋","豐富":"豊富","苗栗":"苗栗","南勢":"南勢","銅鑼":"銅羅","三義":"三義","泰安":"泰安","后里":"后里","豐原":"豊原","栗林":"栗林","潭子":"潭子","頭家厝":"頭家厝","松竹":"松竹","太原":"太原","精武":"精武","臺中":"台中","五權":"五権","大慶":"大慶","烏日":"烏日","新烏日":"新烏日","彰化":"彰化","花壇":"花壇","大村":"大村","員林":"員林","永靖":"永靖","社頭":"社頭","田中":"田中","林內":"林内","石榴":"石榴","斗六":"斗六","斗南":"斗南","石龜":"石亀","大林":"大林","民雄":"民雄","嘉北":"嘉北","嘉義":"嘉義","水上":"水上","南靖":"南靖","後壁":"後壁","新營":"新営","柳營":"柳営","林鳳營":"林鳳営","隆田":"隆田","拔林":"抜林","善化":"善化","南科":"南科","新市":"新市","永康":"永康","大橋":"大橋","臺南":"台南","保安":"保安","仁德":"仁徳","大湖":"大湖","路竹":"路竹","岡山":"岡山","橋頭":"橋頭","楠梓":"楠梓","新左營":"新左営","左營":"左営","內惟":"內惟","美術館":"高雄美術館","鼓山":"鼓山","三塊厝":"三塊厝","高雄":"高雄","民族":"民族","科工館":"国立科学技術博物館","正義":"正義","鳳山":"鳳山","後庄":"後庄","九曲堂":"九曲堂","六塊厝":"六塊厝","談文":"談文","大山":"大山","後龍":"後龍","龍港":"龍港","白沙屯":"白沙屯","新埔":"新埔","通霄":"通宵","苑裡":"苑裡","日南":"日南","大甲":"大甲","臺中港":"台中港","清水":"清水","沙鹿":"沙鹿","龍井":"龍井","大肚":"大肚","台北":"台北","台中":"台中","雲林":"雲林","台南":"台南"};
+const GROUP_JA={"西部幹線 基隆－竹南":"西部幹線 基隆－竹南","西部幹線 山線 竹南－彰化":"西部幹線 山線（竹南－彰化）","西部幹線 海線":"西部幹線 海線","西部幹線 彰化－高雄":"西部幹線 彰化－高雄","西部幹線 高雄－屏東":"西部幹線 高雄－屏東","南迴・屏東線 屏東－臺東":"南廻線・屏東線 屏東－台東","東部幹線 八堵－臺東":"東部幹線 八堵－台東","蘇澳支線":"蘇澳支線","平溪線":"平渓線","深澳線":"深澳線","內灣線":"内湾線","六家線":"六家線","集集線":"集集線","沙崙線":"沙崙線","成追線":"成追線"};
+const KO={"成功":"청공","追分":"줴이펀","八堵":"바두","暖暖":"놘놘","四腳亭":"쓰자오팅","瑞芳":"뤠이팡","猴硐":"호우통","三貂嶺":"산댜오링","牡丹":"무단","雙溪":"쐉시","貢寮":"공랴오","福隆":"푸롱","石城":"스청","大里":"다리","大溪":"다시","龜山":"궤이산","外澳":"와이아오","頭城":"토우청","頂埔":"딩푸","礁溪":"자오시","四城":"쓰청","宜蘭":"이란","二結":"얼지예","中里":"중리_이란","羅東":"뤄동","冬山":"동산","新馬":"신마","蘇澳新":"수아오신","永樂":"용러","東澳":"동아오","南澳":"난아오","武塔":"우타","漢本":"한본","和平":"허핑","和仁":"허런","崇德":"총더","新城":"신성","景美":"징메이","北埔":"베이푸","花蓮":"화리엔","吉安":"지안","志學":"즈쉐","平和":"핑허","壽豐":"소우펑","豐田":"펑티엔","林榮新光":"린롱신광","南平":"난핑","鳳林":"펑린","萬榮":"완롱","光復":"광푸","大富":"다푸","富源":"푸위엔","瑞穗":"뤠이쉐이","三民":"산민","玉里":"위리","東里":"동리","東竹":"동주","富里":"푸리","池上":"츠상","海端":"하이돤","關山":"관산","瑞和":"뤠이허","瑞源":"뤠이위엔","鹿野":"루예","山里":"산리","臺東":"타이동","二水":"얼쉐이","源泉":"위엔췐","濁水":"줘쉐이","龍泉":"롱췐","集集":"지지","水里":"쉐이리","車埕":"처청","竹中":"주종","六家":"류자","北新竹":"베이신주","千甲":"치엔자","新莊":"신좡","上員":"상위엔","榮華":"롱화","竹東":"주동","橫山":"헝산","九讚頭":"지우짠토우","合興":"허싱","富貴":"푸궤이","內灣":"네이완","大華":"다화","十分":"스펀","望古":"왕구","嶺腳":"링자오","平溪":"핑시","菁桐":"징통","海科館":"하이커관","八斗子":"바도우즈","中洲":"종조우","長榮大學":"창롱대학","沙崙":"사룬","屏東":"핑동","歸來":"궤이라이","麟洛":"린뤄","西勢":"시스","竹田":"주티엔","潮州":"차오조우","崁頂":"칸딩","南州":"난조우","鎮安":"전안","林邊":"린비엔","佳冬":"자동","東海":"동하이","枋寮":"팡랴오","加祿":"자루","內獅":"네이스","枋山":"팡산","枋野":"팡예","大武":"다우","瀧溪":"롱시","金崙":"진룬","太麻里":"타이마리","知本":"즈본","康樂":"캉러","蘇澳":"수아오","基隆":"지롱","三坑":"산컹","七堵":"치두","百福":"바이푸","五堵":"우두","汐止":"시즈","汐科":"시커","南港":"난강","松山":"송산","臺北":"타이베이","臺北-環島":"타이베이 서라운드 아일랜드","萬華":"완화","板橋":"반차오","浮洲":"푸조우","樹林":"수린","南樹林":"남수린","山佳":"산자","鶯歌":"잉거","鳳鳴":"펑명","桃園":"타오위안","內壢":"네이리","中壢":"중리_타오위엔","平鎮":"핑전","埔心":"푸신","楊梅":"양메이","富岡":"푸강","新富":"신푸","北湖":"베이후","湖口":"후코우","新豐":"신펑","竹北":"주베이","新竹":"신주","三姓橋":"싼싱차오","香山":"샹산","崎頂":"치딩","竹南":"주난","造橋":"자오차오","豐富":"펑푸","苗栗":"먀오리","南勢":"난스","銅鑼":"통뤄","三義":"산이","泰安":"타이안","后里":"호우리","豐原":"펑위엔","栗林":"리린","潭子":"탄즈","頭家厝":"터우자춰","松竹":"쑹주","太原":"타이위엔","精武":"징우","臺中":"타이종","五權":"우취안","大慶":"다칭","烏日":"우르","新烏日":"신우르","彰化":"장화","花壇":"화탄","大村":"다촌","員林":"위엔린","永靖":"용징","社頭":"서토우","田中":"티엔종","林內":"린네이","石榴":"스리우","斗六":"도우리우","斗南":"도우난","石龜":"스궤이","大林":"다린","民雄":"민숑","嘉北":"자베이","嘉義":"자이","水上":"쉐이상","南靖":"난징","後壁":"호우비","新營":"신잉","柳營":"리우잉","林鳳營":"린펑잉","隆田":"롱티엔","拔林":"바린","善化":"산화","南科":"난커","新市":"신스","永康":"용캉","大橋":"다차오","臺南":"타이난","保安":"바오안","仁德":"런더","大湖":"다후","路竹":"루주","岡山":"강산","橋頭":"차오토우","楠梓":"난즈","新左營":"신줘잉","左營":"쭤잉","內惟":"네이웨이","美術館":"가오슝미술관","鼓山":"구산","三塊厝":"싼콰이춰","高雄":"까오숑","民族":"민쭈","科工館":"과학기술박물관","正義":"정이","鳳山":"펑산","後庄":"호우좡","九曲堂":"지우취탕","六塊厝":"리우콰이춰","談文":"탄원","大山":"다산","後龍":"호우롱","龍港":"롱강","白沙屯":"바이사툰","新埔":"신푸","通霄":"통샤오","苑裡":"위엔리","日南":"르난","大甲":"다자","臺中港":"타이종강","清水":"칭쉐이","沙鹿":"사루","龍井":"롱징","大肚":"다두","台北":"타이베이","台中":"타이중","雲林":"윈린","台南":"타이난"};
+const GROUP_KO={"西部幹線 基隆－竹南":"서부간선 지룽–주난","西部幹線 山線 竹南－彰化":"서부간선 산선 주난–장화","西部幹線 海線":"서부간선 해안선","西部幹線 彰化－高雄":"서부간선 장화–가오슝","西部幹線 高雄－屏東":"서부간선 가오슝–핑둥","南迴・屏東線 屏東－臺東":"남회선·핑둥선 핑둥–타이둥","東部幹線 八堵－臺東":"동부간선 바두–타이둥","蘇澳支線":"쑤아오 지선","平溪線":"핑시선","深澳線":"선아오선","內灣線":"네이완선","六家線":"류자선","集集線":"지지선","沙崙線":"사룬선","成追線":"청주이선"};
+const stn=x=>LANG==='ko'?(KO[x]?`${KO[x]} ${x}`:x):LANG==='en'?`${EN[x]} ${x}`:LANG==='ja'&&JA[x]!==x?`${JA[x]}（${x}）`:x;
+const $=id=>document.getElementById(id), n=v=>Math.max(0,Math.floor(Number(v)||0)), money=v=>'NT$ '+v.toLocaleString('en-US');
+let report=[];
+
+function stationSelect(value,label,on){
+  const s=document.createElement('select');s.setAttribute('aria-label',label);
+  LINES.forEach(([g,st])=>{const og=document.createElement('optgroup');og.label=T(g,GROUP_EN[g],GROUP_JA[g],GROUP_KO[g]);st.forEach(([x])=>og.append(new Option(stn(x),x)));s.append(og)});
+  s.value=value;s.addEventListener('change',()=>on(s.value));
+  const w=document.createElement('label');w.append(label,s);return w;
+}
+function select(obj,value,label,on){
+  const s=document.createElement('select');s.setAttribute('aria-label',label);
+  for(const [v,t] of Object.entries(obj))s.add(new Option(t,v));
+  s.value=value;s.addEventListener('change',()=>on(s.value));
+  const w=document.createElement('label');w.append(label,s);return w;
+}
+const dayName=d=>T(`第 ${d} 天`,`Day ${d}`,`${d}日目`,`${d}일차`);
+const passMode=()=>state.passType==='hsr'?'hsr':'tra';
+function renderLegs(){
+  const box=$('legs');box.textContent='';
+  state.legs.forEach((l,i)=>{
+    const el=document.createElement('div');el.className='leg';
+    const g=document.createElement('div');g.className='grid';
+    const st=Object.fromEntries(HS.map(x=>[x,stn(x)]));
+    const pick=l.mode==='hsr'?(v,t,on)=>select(st,v,t,on):stationSelect;
+    const set=k=>v=>{l[k]=v;calc()};
+    const last=Math.max(1,n(state.days),...state.legs.map(x=>n(x.day))),ds={'':T('未指定','Not set','未指定','미지정')};
+    for(let d=1;d<=last;d++)ds[d]=dayName(d);
+    g.append(select(ds,l.day??'',T('第幾天','Day','何日目','며칠째'),v=>{l.day=v?Number(v):'';calc()}));
+    g.append(select({hsr:T('高鐵','High Speed Rail','高鉄','고속철'),tra:T('台鐵','TRA','台鉄','대만철도')},l.mode,T('運具','Operator','鉄道','철도'),v=>{
+        Object.assign(l,v==='hsr'?{mode:v,from:'台北',to:'台中',cls:'reserved'}:{mode:v,from:'臺北',to:'花蓮',cls:'express'});renderLegs();calc()}),
+      pick(l.from,T('起站','From','出発駅','출발역'),set('from')),pick(l.to,T('迄站','To','到着駅','도착역'),set('to')),select(CLS_ALL[LANG][l.mode],l.cls,l.mode==='hsr'?T('座位','Seat','座席','좌석'):T('車種','Train type','車種','열차 종류'),set('cls')));
+    const f=document.createElement('div');f.className='foot';
+    const r=document.createElement('label'),c=document.createElement('input');
+    c.type='checkbox';c.checked=l.round;c.addEventListener('change',()=>{l.round=c.checked;calc()});r.append(c,T(' 來回',' Round trip',' 往復',' 왕복'));
+    const p=document.createElement('b');p.className='price';
+    const d=document.createElement('button');d.textContent=T('刪除','Remove','削除','삭제');d.addEventListener('click',()=>{state.legs.splice(i,1);renderLegs();calc()});
+    f.append(r);
+    if(l.mode===passMode()&&state.passType){
+      const pl=document.createElement('label'),pc=document.createElement('input');
+      pc.type='checkbox';pc.checked=l.pass!==false;pc.addEventListener('change',()=>{l.pass=pc.checked;calc()});
+      pl.append(pc,T(' 使用周遊券',' Use pass',' 周遊券を使う',' 패스 사용'));f.append(pl);
+    }
+    if(l.mode==='tra'&&n(state.youth)){
+      const yl=document.createElement('label'),ys=document.createElement('select');ys.className='yd';
+      for(const [v,t] of [[1,T('全價','Full','通常','정상 요금')],[0.8,T('8折','20% off','20%引き','20% 할인')],[0.7,T('7折','30% off','30%引き','30% 할인')],[0.5,T('5折','50% off','50%引き','50% 할인')]])ys.add(new Option(t,v));
+      ys.value=l.youth??1;ys.addEventListener('change',()=>{l.youth=Number(ys.value);calc()});
+      yl.append(T('青少年 ','Youth ','青少年 ','청소년 '),ys);f.append(yl);
+    }
+    f.append(p,d);el.append(g,f);box.append(el);
+  });
+}
+function calc(){
+  const A=n(state.adults),H=n(state.half),Y=n(state.youth),P=A+H+Y,days=Math.max(1,n(state.days));
+  let rail=0,covered=0,used=0;report=[[T('項目','Item','項目','항목'),T('說明','Details','内容','내용'),T('金額','Amount (NT$)','金額（NT$）','금액 (NT$)')]];
+  document.querySelectorAll('.price').forEach((el,i)=>{
+    const l=state.legs[i],f=fare(l),times=l.round?2:1,eligible=l.mode==='tra'&&l.cls!=='local'&&l.from!==l.to&&distance(l.from,l.to)>=50,rate=eligible?(l.youth??1):1,youthFare=Math.round(f*rate),
+    full=(f*A+halfFare(l,f)*H+youthFare*Y)*times,onPass=!!state.passType&&l.mode===passMode()&&l.pass!==false&&l.from!==l.to,sub=onPass?0:full;
+    rail+=sub;if(onPass){covered+=full;used++}
+    const info=l.mode==='tra'&&l.from!==l.to?`${distance(l.from,l.to)}${T(' 公里，',' km, ',' km、',' km, ')}`:'';
+    const warn=l.mode==='tra'&&l.cls!=='local'&&(BRANCH.has(l.from)||BRANCH.has(l.to))?T('（支線只開區間車，請分段計算）',' (branch lines run local trains only; split the journey)','（支線は区間車のみ。区間を分けて計算してください）',' (지선은 구간차만 운행하니 구간을 나눠 계산하세요)'):'';
+    const sel=el.parentNode.querySelector('.yd');if(sel){sel.disabled=!eligible||onPass;sel.value=rate}
+    const yn=!Y||l.mode!=='tra'?'':!eligible?T('（青少年優惠不適用，按全價）',' (no youth discount; full fare)','（青少年割引の対象外、通常運賃）',' (청소년 할인 대상 아님, 정상 요금)'):rate<1&&!onPass?T(`（青少年每人 ${youthFare} 元）`,` (youth NT$${youthFare} each)`,`（青少年 1人 NT$${youthFare}）`,` (청소년 1인 NT$${youthFare})`):'';
+    el.textContent=l.from===l.to?T('起迄站相同','Same station','出発駅と到着駅が同じです','출발역과 도착역이 같습니다'):`${info}${T(`全票 ${f} 元，`,`adult NT$${f}, `,`大人 NT$${f}、`,`성인 NT$${f}, `)}${onPass?T(`周遊券涵蓋（原價 ${money(full)}）`,`covered by pass (normally ${money(full)})`,`周遊券でカバー（通常 ${money(full)}）`,`패스 적용 (정상가 ${money(full)})`):T(`小計 ${money(sub)}`,`subtotal ${money(sub)}`,`小計 ${money(sub)}`,`소계 ${money(sub)}`)}${warn}${yn}`;
+    report.push([`${n(l.day)?dayName(n(l.day))+' ':''}${l.mode==='hsr'?T('高鐵','THSR','高鉄','고속철'):T('台鐵','TRA','台鉄','대만철도')} ${stn(l.from)}→${stn(l.to)}`,`${CLS_ALL[LANG][l.mode][l.cls]}${l.round?T('（來回）',' (round trip)','（往復）',' (왕복)'):''}${onPass?T('（周遊券）',' (pass)','（周遊券）',' (패스)'):''}${Y&&rate<1&&!onPass?T(`（青少年${rate*10}折）`,` (youth ${Math.round((1-rate)*100)}% off)`,`（青少年${Math.round((1-rate)*100)}%引き）`,` (청소년 ${Math.round((1-rate)*100)}% 할인)`):''}`,sub]);
+  });
+  report=[report[0],...report.slice(1).map((r,i)=>[n(state.legs[i].day)||Infinity,r]).sort((a,b)=>a[0]===b[0]?0:a[0]-b[0]).map(x=>x[1])];
+  const passDays=state.passType?state.legs.filter(l=>l.mode===passMode()&&l.pass!==false&&l.from!==l.to&&n(l.day)).map(l=>n(l.day)):[],spread=passDays.length&&Math.max(...passDays)-Math.min(...passDays)>2;
+  const over=state.legs.some(l=>n(l.day)>days);
+  const passCost=state.passType?n(state.passAdult)*(A+Y)+n(state.passHalf)*H:0,diff=covered-passCost;
+  const note=!state.passType?'':!used?T('尚未有使用周遊券的車程。','No journey is using the pass yet.','周遊券を使う区間がまだありません。','패스를 사용하는 구간이 아직 없습니다.'):(diff>0?T(`買券較划算，省 ${money(diff)}`,`The pass saves ${money(diff)}`,`周遊券の方が ${money(diff)} お得です`,`패스가 ${money(diff)} 더 저렴합니다`):diff<0?T(`單買車票較便宜，省 ${money(-diff)}`,`Single tickets are cheaper by ${money(-diff)}`,`普通乗車券の方が ${money(-diff)} お得です`,`일반 승차권이 ${money(-diff)} 더 저렴합니다`):T('兩種買法價格相同','Both cost the same','どちらも同じ金額です','두 방법의 금액이 같습니다'))+T(`（原車資 ${money(covered)}／券價 ${money(passCost)}）`,` (tickets ${money(covered)} / pass ${money(passCost)})`,`（乗車券 ${money(covered)}／周遊券 ${money(passCost)}）`,` (승차권 ${money(covered)} / 패스 ${money(passCost)})`)+(days>3?T('。行程超過 3 天，請只勾選連續 3 天內的車程。','. Your trip is longer than 3 days: mark only journeys within 3 consecutive days.','。旅行が3日を超える場合は、連続3日以内の区間だけを選んでください。','. 여행이 3일을 넘으면 연속 3일 이내의 구간만 선택하세요.'):'');
+  $('compare').textContent=note;
+  $('dayWarn').textContent=[spread?T('注意：使用周遊券的車程超過連續 3 天，超出的車程需另外購票，上面的比較結果不適用。','Note: journeys using the pass span more than 3 consecutive days. Rides outside that window need separate tickets, so the comparison above does not hold.','ご注意：周遊券を使う区間が連続3日間を超えています。期間外の乗車は別途切符が必要なため、上の比較は当てはまりません。','주의: 패스를 사용하는 구간이 연속 3일을 넘습니다. 기간 밖의 승차는 별도 승차권이 필요하므로 위 비교 결과는 적용되지 않습니다.'):'',over?T('有車程的日期超過旅遊天數，請確認。','Some journeys fall after the last day of the trip. Please check.','旅行日数より後の区間があります。ご確認ください。','여행 일수를 넘는 구간이 있습니다. 확인해 주세요.'):''].filter(Boolean).join(' ');
+  $('passNote').textContent=state.passType!=='hsr'?'':T('高鐵版限短期入境外籍旅客；持中華民國護照或居留證入境者不適用。可搭高鐵標準車廂對號座或自由座，不含商務車廂；對號座須上車前劃位。兒童券適用滿 6 歲、未滿 12 歲。台鐵車程另計。',
+'HSR edition: only for short-term foreign visitors; not for anyone who entered with an ROC passport or holds a resident certificate. Standard car only (reserved or non-reserved), no business class; reserve seats before boarding. Child pass: age 6 to under 12. TRA journeys are charged separately.',
+'高鉄版は短期滞在の外国人旅行者限定です。中華民国パスポートで入境した方や居留証をお持ちの方は対象外です。普通車の指定席・自由席に乗車でき、ビジネス車両は対象外です。指定席は乗車前に予約が必要です。子ども券は6歳以上12歳未満。台鉄の区間は別料金です。',
+'고속철판은 단기 체류 외국인 전용입니다. 중화민국 여권으로 입국했거나 거류증이 있는 경우는 해당되지 않습니다. 일반실 지정석·자유석만 이용할 수 있고 비즈니스석은 제외됩니다. 지정석은 탑승 전에 예약해야 합니다. 어린이권은 만 6세 이상 12세 미만입니다. 대만철도 구간은 별도 요금입니다.');
+  const PASSLABEL=T('周遊券','Rail pass','周遊券','패스');
+  const parts=[[T('車票','Train fares','乗車券','승차권'),rail],...(state.passType?[[PASSLABEL,passCost]]:[]),[T('住宿','Lodging','宿泊費','숙박비'),n(state.hotel)*(days-1)],[T('餐飲','Meals','食費','식비'),n(state.meal)*P*days],[T('市區交通','Local transit','市内交通費','시내 교통비'),n(state.local)*P*days],[T('門票與雜支','Tickets & misc.','入場料・雑費','입장료·잡비'),n(state.other)]];
+  const total=parts.reduce((s,x)=>s+x[1],0),avg=P?Math.round(total/P):0,budget=n(state.budget);
+  $('total').textContent=money(total);
+  $('status').textContent=!P?T('請輸入旅客人數','Enter the number of travellers','旅行者の人数を入力してください','여행 인원을 입력하세요'):!budget?T('尚未設定預算上限','No budget set','予算が未設定です','예산이 설정되지 않았습니다'):total<=budget?T(`預算內，還剩 ${money(budget-total)}`,`Within budget: ${money(budget-total)} left`,`予算内です（残り ${money(budget-total)}）`,`예산 이내입니다 (${money(budget-total)} 남음)`):T(`超出預算 ${money(total-budget)}`,`Over budget by ${money(total-budget)}`,`予算を ${money(total-budget)} 超えています`,`예산을 ${money(total-budget)} 초과했습니다`);
+  $('status').className=budget&&total>budget?'over':'';
+  const sum=$('sum');sum.textContent='';
+  [...parts,[T('每人平均','Per person','1人あたり','1인당'),avg]].forEach(([k,v])=>{
+    const row=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');
+    row.className='line';a.textContent=k;b.textContent=money(v);row.append(a,b);sum.append(row);
+  });
+  parts.slice(1).forEach(([k,v])=>report.push([k,k===PASSLABEL?PASSNAME[state.passType]:'',v]));
+  report.push([T('總計','Total','合計','합계'),T(`${P} 人 ${days} 天`,`${P} travellers, ${days} days`,`${P}人・${days}日間`,`${P}명 · ${days}일`),total],[T('每人平均','Per person','1人あたり','1인당'),'',avg]);
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+}
+const csv=()=>'\ufeff'+report.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+function localSave({filename,data}){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+  a.download=filename;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+let save=window.claude?null:localSave;
+$('export').hidden=!save;
+window.claude?.use?.('downloads').then(d=>{if(d){save=o=>d.save(o);$('export').hidden=false}});
+$('export').addEventListener('click',async()=>{
+  $('msg').textContent='';
+  try{await save({filename:'rail-travel-budget.csv',data:csv()})}catch(e){$('msg').textContent=T('沒有匯出檔案，請再按一次試試。','Nothing was exported. Please try again.','書き出せませんでした。もう一度お試しください。','내보내지 못했습니다. 다시 시도해 주세요.')}
+});
+function applyLang(){
+  document.documentElement.lang=LANG==='zh'?'zh-Hant':LANG;
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    const node=el.firstChild;el.dataset.zh??=node.textContent;
+    node.textContent=T(el.dataset.zh,el.dataset.en,el.dataset.ja,el.dataset.ko);
+  });
+  $('lang').value=LANG;
+}
+$('lang').addEventListener('change',()=>{
+  LANG=$('lang').value;
+  try{localStorage.setItem('rail-lang',LANG)}catch(e){}
+  applyLang();renderLegs();calc()});
+function init(){applyLang();FIELDS.forEach(k=>$(k).value=state[k]);renderLegs();calc()}
+FIELDS.forEach(k=>$(k).addEventListener('input',e=>{state[k]=e.target.value;if(k==='youth'||k==='days')renderLegs();calc()}));
+$('passType').addEventListener('change',e=>{
+  const [a,h]=PRICES[e.target.value]??['',''];
+  state.passType=e.target.value;state.passAdult=a;state.passHalf=h;
+  $('passAdult').value=a;$('passHalf').value=h;renderLegs();calc()});
+$('add').addEventListener('click',()=>{state.legs.push({mode:'hsr',from:'台北',to:'台中',cls:'reserved',round:false,day:state.legs.at(-1)?.day??''});renderLegs();calc()});
+$('reset').addEventListener('click',()=>{state={legs:[]};FIELDS.forEach(k=>state[k]='');$('msg').textContent='';init()});
+init();
+</script>
+<script src="/hub.js" defer></script>
+</body>
+</html>
