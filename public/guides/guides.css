@@ -75,3 +75,13 @@
 .lb-txt h3 { font-size: 16px; margin: 16px 0 4px; color: var(--acc); }
 .lb-txt p { margin: 2px 0; }
 .lb-txt p.lead { font-weight: 700; }
+
+/* 攻略補充專段 */
+.extra p { margin: 0 0 10px; }
+.extra ul { padding-left: 20px; margin: 0 0 12px; } .extra li { margin-bottom: 4px; }
+.extra .tw { overflow-x: auto; margin: 0 0 14px; }
+.extra table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 14px; }
+.extra caption { text-align: left; font-weight: 700; padding: 4px 0 6px; }
+.extra th, .extra td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+.extra th { color: var(--acc); white-space: nowrap; }
+.extra td:first-child { white-space: nowrap; font-weight: 600; }
