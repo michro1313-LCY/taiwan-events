@@ -2,3 +2,4 @@
 node_modules/
 public-preview.html
 public/sitemap.xml
+public/events/*/
