@@ -35,6 +35,13 @@
     "changefreq": "monthly"
   },
   {
+    "path": "/market-map/",
+    "icon": "🧺",
+    "title": "全台市場美食地圖",
+    "desc": "18 縣市市場推薦店家，點一下看路線",
+    "changefreq": "monthly"
+  },
+  {
     "path": "/guides/",
     "icon": "🚂",
     "title": "鐵道與不開車旅遊攻略",
