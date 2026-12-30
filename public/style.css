@@ -79,6 +79,8 @@ input[type=search] { flex: 1 1 260px; }
 /* 本站查詢工具導覽（首頁與各查詢頁共用） */
 .hub { background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); }
 .hub:empty { display: none; }
+/* 手機：先留好選單列的高度，hub.js 載入後內容才不會往下跳（收合樣式在 hub.js） */
+@media (max-width: 650px) { .hub, .hub:empty { display: block; box-sizing: border-box; min-height: 53px; padding: 4px 0; } }
 .hub-in { max-width: 1040px; margin: 0 auto; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
 .hub-t { flex: 0 0 auto; align-self: center; color: var(--mute); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .hub-c { flex: 1 1 220px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--fg); text-decoration: none; }
