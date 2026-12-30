@@ -1,11 +1,9 @@
+/* 全站固定用明亮配色，不跟著裝置的深色模式變暗 */
 :root {
+  color-scheme: only light;
   --bg: #f6f5f0; --card: #fff; --fg: #1d1d1b; --mute: #67665f; --line: #e3e1d9;
   --brand: #0b5e5a; --brand-fg: #fff; --acc: #0b6e69;
   --k-tour: #1f6fb2; --k-culture: #9a4fb5; --k-rel: #c0532b;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #151514; --card: #201f1d; --fg: #ecebe6; --mute: #a3a29b; --line: #34332f;
-    --brand: #0d4744; --acc: #5cc2bb; --k-tour: #6eb0e8; --k-culture: #cf9be3; --k-rel: #f0936d; }
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body { overflow-x: clip; }
