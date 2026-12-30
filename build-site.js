@@ -16,6 +16,7 @@ const culture = require('./tw-culture.js');
 const religion = require('./tw-religion.js');
 const cities = require('./build-cities.js');
 const pass = require('./optimize-taiwan-pass.js');
+const passRoutes = require('./build-pass-routes.js');
 
 const OUT = path.join(__dirname, 'public', 'data.json');
 const SITE_URL = process.env.SITE_URL || 'https://michaeltravel.net/';
@@ -95,8 +96,9 @@ const SITE_URL = process.env.SITE_URL || 'https://michaeltravel.net/';
   const urls = pages.map((t) => `<url><loc>${new URL(t.path, SITE_URL).href}</loc><lastmod>${today}</lastmod><changefreq>${t.changefreq || 'weekly'}</changefreq></url>`).join('');
   fs.writeFileSync(path.join(path.dirname(OUT), 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`);
-  // 部署時把 Taiwan PASS 頁的大資料檔拆小；失敗就用原版上線，不影響其他頁
+  // 部署時在 Taiwan PASS 頁加入三天兩夜路線，再把大資料檔拆小；失敗就用原版上線，不影響其他頁
   if (process.env.GITHUB_ACTIONS) {
+    try { passRoutes.build(path.join(__dirname, 'public', 'taiwan-pass')); } catch (e) { console.error(`⚠ Taiwan PASS 路線沒有加入（${e.message}）`); }
     try { pass.optimize(path.join(__dirname, 'public', 'taiwan-pass')); } catch (e) { console.error(`⚠ Taiwan PASS 頁加速失敗（${e.message}），沿用原版`); }
   }
   const kb = (fs.statSync(OUT).size / 1024).toFixed(0);
