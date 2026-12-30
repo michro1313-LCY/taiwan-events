@@ -72,7 +72,7 @@ async function runQuick(){
  if(seq!==quickSeq)return;
  const s=passState(),`],
   ["syncBudgetDays();updateTowns();updateRoutes('R0071');searchRail();", "syncBudgetDays();searchRail();"],
-  ["window.TaiwanPublicData={", "window.TaiwanPublicData={loadPlaces,"],
+  ["window.TaiwanPublicData={", "window.TaiwanPublicData={loadPlaces,needFares,"],
 ];
 
 // 分兩段開放：車資與班次先可用，景點與台灣好行隨後載入

@@ -7,6 +7,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const mix = require('./pass-routes-mix.js');
 
 const at = (v, origin) => (v && typeof v === 'object' ? v[origin] : v);
 const clock = (s) => { const n = ((s % 86400) + 86400) % 86400; return `${String(Math.floor(n / 3600)).padStart(2, '0')}:${String(Math.floor((n % 3600) / 60)).padStart(2, '0')}`; };
@@ -48,7 +49,7 @@ function compute(data, src) {
   for (const route of src.routes) for (const origin of route.from) {
     try {
       const rail = [0, 0, 0];
-      const days = route.days.map((day, i) => ({ title: day.title, stay: day.stay || '', plan: day.plan.filter((x) => !x.only || x.only.includes(origin)).map((x) => {
+      const days = route.days.map((day, i) => ({ title: day.title, stay: day.stay || '', ...(day.goto ? { goto: day.goto } : {}), plan: day.plan.filter((x) => !x.only || x.only.includes(origin)).map((x) => {
         if (Array.isArray(x)) return x;
         const [from, to] = x.leg.map((s) => (s === '@' ? origin : s)), no = at(x.train, origin);
         const t = no && r.train(no, from, to);
@@ -66,11 +67,11 @@ function compute(data, src) {
   return { routes: out, warn, first: r.first, last: r.last };
 }
 
-const CSS = `.pr-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.pr-card{border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:14px}.pr-card h3{margin:0 0 4px}.pr-price{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pr-price span{padding:5px 11px;border-radius:8px;background:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}.pr-price .no{background:var(--bg);color:var(--warn)}.pr-card details{margin-top:10px}.pr-card h4{margin:18px 0 6px}.pr-plan{list-style:none;margin:0;padding:0}.pr-plan li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px;padding:5px 0}.pr-plan time{color:var(--brand);font-weight:650;font-variant-numeric:tabular-nums}.pr-plan small{display:block;color:var(--muted);font-size:14px}.pr-stay{margin:6px 0 0;color:var(--muted)}.pr-notes{margin:8px 0;padding-left:1.3em}@media(max-width:650px){.pr-pick{grid-template-columns:1fr}.pr-card{padding:14px}.pr-card .row button{flex:1 1 100%}}`;
+const CSS = `.pr-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.pr-card{border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:14px}.pr-card h3{margin:0 0 4px}.pr-price{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pr-price span{padding:5px 11px;border-radius:8px;background:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}.pr-price .no{background:var(--bg);color:var(--warn)}.pr-card details{margin-top:10px}.pr-card h4{margin:18px 0 6px}.pr-plan{list-style:none;margin:0;padding:0}.pr-plan li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px;padding:5px 0}.pr-plan time{color:var(--brand);font-weight:650;font-variant-numeric:tabular-nums}.pr-plan small{display:block;color:var(--muted);font-size:14px}.pr-stay{margin:6px 0 0;color:var(--muted)}.pr-notes{margin:8px 0;padding-left:1.3em}.pr-tabs{display:flex;gap:8px;margin:14px 0}.pr-tabs button[aria-pressed=true]{background:var(--brand);color:var(--panel);border-color:var(--brand)}.mx-day{border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:14px}.mx-day h3{margin:0 0 8px}.mx-day ul{list-style:none;margin:0;padding:0}.mx-stop{padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid var(--border)}.mx-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}.mx-head strong{flex:1;min-width:0}.mx-head span{font-variant-numeric:tabular-nums}.mx-spots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.mx-spots button{background:var(--soft);border-color:transparent;font-size:14px;padding:4px 11px;text-align:left}.mx-spots:empty{margin:4px 0}.mx-sum{margin-top:16px}.mx-sum strong{font-size:22px}@media(max-width:650px){.mx-day{padding:14px}.pr-tabs button{flex:1}.pr-pick{grid-template-columns:1fr}.pr-card{padding:14px}.pr-card .row button{flex:1 1 100%}}`;
 
 // 以下整段在訪客的瀏覽器執行
 /* eslint-env browser */
-function client(R) {
+function client(R, mix) {
   const $ = (id) => document.getElementById(id), C = window.TaiwanPublicCore, M = window.TaiwanPassModel;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => n.toLocaleString('zh-TW') + ' 元', md = (d) => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) + '（' + '日一二三四五六'[new Date(d + 'T00:00:00Z').getUTCDay()] + '）';
@@ -96,7 +97,7 @@ function client(R) {
     const rail = r.rail.reduce((a, b) => a + b, 0);
     return '<article class="pr-card"><h3>' + esc(r.title) + '</h3><p class="helper">分開買共 ' + money(r.total) + '：台鐵 ' + money(rail) + r.extras.map((x) => '＋' + esc(x.name) + ' ' + money(x.price)).join('') + '</p><div class="pr-price">' + verdict('五折票 ' + money(R.prices.half), r.total - R.prices.half) + verdict('定價票 ' + money(R.prices.full), r.total - R.prices.full) + '</div><details data-route="' + esc(r.id) + '"><summary>看三天怎麼走</summary>' +
       r.days.map((d, i) => '<h4>第' + (i + 1) + '天' + (date ? ' ' + md(C.shift(date, i)) : '') + '｜' + esc(d.title) + '</h4><ul class="pr-plan">' + d.plan.map((x) => (Array.isArray(x) ? '<li><time>' + esc(x[0]) + '</time><div>' + esc(x[1]) + '</div></li>' : leg(x))).join('') + '</ul>' + (d.stay ? '<p class="pr-stay">住：' + esc(d.stay) + '</p>' : '')).join('') +
-      '<h4>出發前先處理</h4><ul class="pr-notes">' + notes(r, date).map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul><p><a href="/guides/posters/?p=' + esc(r.poster) + '">看這條路線的海報</a></p></details><div class="row spaced"><button type="button" data-use="half">用五折票帶入試算</button><button type="button" data-use="full">用定價票帶入試算</button></div></article>';
+      '<h4>出發前先處理</h4><ul class="pr-notes">' + notes(r, date).map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul><p><a href="/guides/posters/?p=' + esc(r.poster) + '">看這條路線的海報</a></p></details><div class="row spaced"><button type="button" data-use="half">用五折票帶入試算</button><button type="button" data-use="full">用定價票帶入試算</button><button type="button" data-edit>改成我的版本</button></div></article>';
   }
   let shown = [];
   function render() {
@@ -106,9 +107,9 @@ function client(R) {
     document.querySelectorAll('#pr-list details').forEach((x) => { x.open = open.includes(x.dataset.route); });
   }
   // 帶入頁面原有的「完整試算」，之後仍可自行修改每一格
-  function use(r, type) {
+  function use(r, type, date) {
     const set = (el, value) => { el.value = value; el.dispatchEvent(new Event('change', { bubbles: true })); };
-    if ($('pr-date').value) set($('journey-date'), $('pr-date').value);
+    if (date) set($('journey-date'), date);
     set($('trip-days'), 3); set($('pass-count'), 1);
     set($('pass-type'), type === 'half' ? String(R.prices.half) : 'custom');
     if (type === 'full') set($('pass-price'), R.prices.full);
@@ -120,14 +121,23 @@ function client(R) {
     M.fillFares(r.rail);
     $('totals').closest('section').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+  const M2 = mix(R, { esc, money, md, verdict, use });
+  function tab(own) {
+    $('pr-ready').hidden = own; $('pr-mix').hidden = !own;
+    document.querySelectorAll('.pr-tabs button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tab === 'mix') === own)));
+  }
+  document.querySelector('.pr-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; tab(b.dataset.tab === 'mix'); if (b.dataset.tab === 'mix') M2.open(); });
   $('pr-origin').addEventListener('change', render);
   $('pr-date').addEventListener('change', render);
-  $('pr-list').addEventListener('click', (e) => { const b = e.target.closest('[data-use]'); if (b) use(shown[[...$('pr-list').children].indexOf(b.closest('.pr-card'))], b.dataset.use); });
+  $('pr-list').addEventListener('click', (e) => { const b = e.target.closest('[data-use],[data-edit]'); if (!b) return;
+    const r = shown[[...$('pr-list').children].indexOf(b.closest('.pr-card'))], date = $('pr-date').value;
+    if (b.dataset.use) use(r, b.dataset.use, date); else { tab(true); M2.edit(r, date); $('pass-routes').scrollIntoView({ behavior: 'smooth' }); }
+  });
   render();
 }
 
 function section(src) {
-  return `<section class="panel" id="pass-routes"><h2>三天兩夜路線：照著走，划不划算直接看</h2><p>選出發地，就會列出適合的路線，並比較分開買票和 Taiwan PASS 的價差。</p><div class="pr-pick"><label class="field">從哪裡出發<select id="pr-origin">${src.origins.map((o) => `<option>${o}</option>`).join('')}</select></label><label class="field">出發日（選填，會檢查車次與休館日）<input id="pr-date" type="date"></label></div><div id="pr-list"></div><p class="helper">以成人一人計，只算路線中用得到的台鐵、都會與景區交通；不含住宿、門票和標示自付的車資。五折票已售完，適用已買到並在 2026/12/31 前完成開通的人。景點與接駁資訊查證：${src.checked}，出發前請再看官方公告。</p></section>\n`;
+  return `<section class="panel" id="pass-routes"><h2>三天兩夜路線：划不划算直接看</h2><p>挑現成路線照著走，或自己搭配每天的地點、車次和景點，馬上比較分開買票和 Taiwan PASS 的價差。</p><div class="pr-tabs"><button type="button" data-tab="ready" aria-pressed="true">現成路線</button><button type="button" data-tab="mix" aria-pressed="false">自由配</button></div><div id="pr-ready"><div class="pr-pick"><label class="field">從哪裡出發<select id="pr-origin">${src.origins.map((o) => `<option>${o}</option>`).join('')}</select></label><label class="field">出發日（選填，會檢查車次與休館日）<input id="pr-date" type="date"></label></div><div id="pr-list"></div></div><div id="pr-mix" hidden><div class="pr-pick"><label class="field">從哪裡出發<select id="mx-origin" data-mix="origin"></select></label><label class="field">出發日（選填）<input id="mx-date" data-mix="date" type="date"></label></div><p class="helper">每天加上想去的地方，最後一站就是當晚過夜的地方；第3天會自動排回程。</p><div id="mx-body"></div></div><p class="helper">以成人一人計，只算路線中用得到的台鐵、都會與景區交通；不含住宿、門票和標示自付的車資。五折票已售完，適用已買到並在 2026/12/31 前完成開通的人。景點與接駁資訊查證：${src.checked}，出發前請再看官方公告。</p></section>\n`;
 }
 
 function insert(text, anchor, add) {
@@ -143,12 +153,12 @@ function build(dir, src = JSON.parse(fs.readFileSync(path.join(__dirname, 'data'
   if (!ref) throw new Error('找不到班表與票價資料');
   const { warn, ...data } = compute(JSON.parse(fs.readFileSync(path.join(dir, ref), 'utf8')), src);
   warn.forEach((w) => console.error('⚠ Taiwan PASS 路線 ' + w));
-  const payload = JSON.stringify({ ...data, prices: src.prices }).replace(/</g, '\\u003c');
+  const payload = JSON.stringify({ ...data, prices: src.prices, extras: src.extras, popular: src.popular, hubs: src.hubs, away: src.away, spots: src.spots }).replace(/</g, '\\u003c');
   html = insert(html, '</head>', `<style>${CSS}</style>`);
   html = insert(html, '<a href="#rail-search">查台鐵班次</a>', '<a href="#pass-routes">三天兩夜路線</a>');
   html = insert(html, '<a href="#packs-panel">都會／景區交通</a>', '<a href="#pass-routes">三天兩夜路線</a>');
   html = insert(html, '<section class="panel" id="horizon-guide">', section(src));
-  html = insert(html, '</body>', `<script>(${client.toString()})(${payload});</script>`);
+  html = insert(html, '</body>', `<script>(${client.toString()})(${payload},${mix.toString()});</script>`);
   fs.writeFileSync(file, html);
   console.log(`Taiwan PASS 路線：已加入 ${new Set(data.routes.map((r) => r.id)).size} 條路線（${data.routes.length} 種出發版本）`);
   return true;
