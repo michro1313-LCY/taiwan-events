@@ -39,7 +39,7 @@
 
 ### Taiwan PASS 試算（/taiwan-pass/）
 
-網址：<https://michaeltravel.net/taiwan-pass/>。台鐵連續三日與 PASS 費用試算，附台鐵直達班次、台灣好行時刻與景點查詢。`public/taiwan-pass/` 是由獨立的試算專案產生（該專案的 `scripts/build-michaeltravel.cjs`），請不要直接改。班表是約 60 天的快照，每月要更新一次；每日排程不會更新這一頁。
+網址：<https://michaeltravel.net/taiwan-pass/>。台鐵連續三日與 PASS 費用試算，附台鐵直達班次、台灣好行時刻與景點查詢。`public/taiwan-pass/` 是由獨立的試算專案產生（該專案的 `scripts/build-michaeltravel.cjs`），請不要直接改。部署時 `optimize-taiwan-pass.js` 會把整包資料拆成小檔再上線，儲存庫裡保留原始版本；每月照常放入新檔即可。班表是約 60 天的快照，每月要更新一次；每日排程不會更新這一頁。
 
 ### 臺鐵青少年優惠車次查詢（/youth-discount/）
 
