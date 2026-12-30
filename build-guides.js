@@ -136,6 +136,12 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), listHtml);
 
 // ── 每篇攻略頁 ──
+// 選填欄位：seoTitle／seoDesc（搜尋結果用的標題與說明，沒填就用 title／intro）、
+// sections（行程前的補充專段：h 標題、p 段落、list 清單、tables 表格 {cap, head, rows}、links [[文字, 網址]]）
+const section = (s) => `<section class="extra">
+    <h2>${h(s.h)}</h2>
+    ${(s.p || []).map((t) => `<p>${h(t)}</p>`).join('')}${s.list ? `<ul>${s.list.map((t) => `<li>${h(t)}</li>`).join('')}</ul>` : ''}${(s.tables || []).map((t) => `<div class="tw"><table>${t.cap ? `<caption>${h(t.cap)}</caption>` : ''}<thead><tr>${t.head.map((c) => `<th scope="col">${h(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}${s.links ? `<ul>${s.links.map(([t, u]) => `<li><a target="_blank" rel="noopener" href="${h(u)}">${h(t)} ↗</a></li>`).join('')}</ul>` : ''}
+  </section>`;
 for (const g of guides) {
   const url = `${SITE_URL}/guides/${g.id}/`;
   const route = 'https://www.google.com/maps/dir/' + g.stops.map((s) => encodeURIComponent(s[0])).join('/');
@@ -147,7 +153,7 @@ for (const g of guides) {
   const ld = { '@context': 'https://schema.org', '@type': 'TouristTrip', name: g.title, description: g.intro, url,
     itinerary: { '@type': 'ItemList', itemListElement: g.stops.map((s, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'TouristAttraction', name: s[0] } })) },
     provider: { '@type': 'Person', name: 'Michael' } };
-  const html = head({ title: g.title, desc: g.intro, url, image: g.image ? `${SITE_URL}/guides/${g.image}` : `${SITE_URL}/og.png`, css: '/guides/guides.css' })
+  const html = head({ title: g.seoTitle || g.title, desc: g.seoDesc || g.intro, url, image: g.image ? `${SITE_URL}/guides/${g.image}` : `${SITE_URL}/og.png`, css: '/guides/guides.css' })
     + top(g.title, `${g.location}・${g.type}`) + `
 <main class="detail">
   <a class="back" href="../">← 全部攻略</a>
@@ -163,7 +169,7 @@ for (const g of guides) {
     </div>
     ${poster}
   </section>
-  <section>
+${(g.sections || []).map((x) => `  ${section(x)}\n`).join('')}  <section>
     <h2>完整行程順序</h2>
     <ol class="stops">
 ${stops}

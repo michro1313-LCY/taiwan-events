@@ -25,9 +25,10 @@ const SERIES = [
   },
   {
     slug: 'train-numbers', md: 'train-numbers.md', cat: '車次解密',
-    title: '臺鐵車次解密',
-    sub: '七篇圖文：尾數看方向、首碼看分類、前兩碼看運用，一次看懂車次編號',
-    desc: '臺鐵車次怎麼看？七張圖文帶你從尾數辨方向（單逆雙順）、首碼與第二碼看車種與路線分類，到四位數區間車、支線與特殊車次，附班次實例與搭車前確認清單。',
+    title: '臺鐵車次怎麼看？單雙號方向與車種編號一次看懂',
+    modified: '2026-12-29',
+    sub: '七篇圖文：尾數看方向、首碼看分類、前兩碼看運用',
+    desc: '臺鐵車次單號、雙號差在哪？西部幹線單號南下、雙號北上，東部幹線相反。七張圖文教你從尾數看方向、首碼看車種，區間車、支線與特殊車次也有實例對照。',
     skip: [/^離線閱讀/],
     tocTitle: '七篇目錄', wallText: '在海報牆一張張翻看七張海報',
     footNote: '車次編碼只提供初步線索，不代表完整行駛路線、固定車型或停靠站；搭車前請查臺鐵當日時刻與公告。',
@@ -135,7 +136,7 @@ ${toc}
   }
   if (!parts.includes(tocHtml)) parts.unshift(tocHtml);
   const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: s.title, description: s.desc, url, image: `${SITE_URL}${IMG}${eps[0].img}.webp`,
-    author: { '@type': 'Person', name: 'Michael' }, inLanguage: 'zh-Hant', dateModified: '2026-12-19' };
+    author: { '@type': 'Person', name: 'Michael' }, inLanguage: 'zh-Hant', dateModified: s.modified || '2026-12-19' };
   const html = `<!doctype html>
 <html lang="zh-Hant">
 <head>
