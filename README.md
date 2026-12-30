@@ -39,7 +39,7 @@
 
 ### Taiwan PASS 試算（/taiwan-pass/）
 
-網址：<https://michaeltravel.net/taiwan-pass/>。台鐵連續三日與 PASS 費用試算，附台鐵直達班次、台灣好行時刻與景點查詢。`public/taiwan-pass/` 是由獨立的試算專案產生（該專案的 `scripts/build-michaeltravel.cjs`），請不要直接改。部署時 `optimize-taiwan-pass.js` 會把整包資料拆成小檔再上線，儲存庫裡保留原始版本；每月照常放入新檔即可。班表是約 60 天的快照，每月要更新一次；每日排程不會更新這一頁。
+網址：<https://michaeltravel.net/taiwan-pass/>。台鐵連續三日與 PASS 費用試算，附台鐵直達班次、台灣好行時刻與景點查詢。`public/taiwan-pass/` 是由獨立的試算專案產生（該專案的 `scripts/build-michaeltravel.cjs`），請不要直接改。部署時 `optimize-taiwan-pass.js` 會把整包資料拆成小檔再上線，儲存庫裡保留原始版本；有新版時照常放入新檔即可。台鐵班表由 `update-rail.js` 在每次部署前從台鐵開放資料自動更新（約 60 天，結果不存回儲存庫），不必手動處理；抓不到時沿用上次成功的班表。票價、景點與台灣好行仍是快照，不會每天更新。
 
 **三天兩夜路線**：內容在 `data/taiwan-pass-routes.json`（出發地、車次、每天行程、要預約的事、休館日）。部署時 `build-pass-routes.js` 用當月班表與票價算出時刻和價差，再插進這一頁；換新班表時會自動重算，車次若已停駛會在部署紀錄列出警告，頁面也會提示改查其他班次。改票價或路線只改這個 JSON。同一區的「自由配」讓訪客自選每天的地點、車次與景點，程式在 `pass-routes-mix.js`，也是部署時一起插入。
 

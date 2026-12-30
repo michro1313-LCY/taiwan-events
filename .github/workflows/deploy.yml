@@ -25,6 +25,15 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # 保留上次成功的台鐵班表，下載失敗時沿用
+      - uses: actions/cache@v4
+        with:
+          path: .cache/tra
+          key: tra-rail-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: tra-rail-
+      - name: 更新 Taiwan PASS 頁的台鐵班表
+        run: node update-rail.js
+        continue-on-error: true
       - name: 下載最新資料並產生 data.json
         run: node build-site.js --refresh
       - name: 更新金質好客民宿資料
