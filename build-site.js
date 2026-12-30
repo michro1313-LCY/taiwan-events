@@ -14,6 +14,7 @@ const path = require('path');
 const tour = require('./tw-events.js');
 const culture = require('./tw-culture.js');
 const religion = require('./tw-religion.js');
+const cities = require('./build-cities.js');
 
 const OUT = path.join(__dirname, 'public', 'data.json');
 const SITE_URL = process.env.SITE_URL || 'https://michaeltravel.net/';
@@ -89,6 +90,7 @@ const SITE_URL = process.env.SITE_URL || 'https://michaeltravel.net/';
   const pages = [{ path: '/', changefreq: 'weekly' }, ...tools.filter((t) => t.path !== '/').map((t) => ({ path: t.path, changefreq: t.changefreq }))];
   if (fs.existsSync(gFile)) JSON.parse(fs.readFileSync(gFile, 'utf8')).forEach((g) => pages.push({ path: `/guides/${g.id}/`, changefreq: 'monthly' }));
   if (fs.existsSync(path.join(__dirname, 'data', 'posters.json'))) pages.push({ path: '/guides/posters/', changefreq: 'weekly' });
+  pages.push(...cities.build(data)); // 各縣市活動頁
   const urls = pages.map((t) => `<url><loc>${new URL(t.path, SITE_URL).href}</loc><lastmod>${today}</lastmod><changefreq>${t.changefreq || 'weekly'}</changefreq></url>`).join('');
   fs.writeFileSync(path.join(path.dirname(OUT), 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`);
