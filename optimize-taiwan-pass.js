@@ -93,6 +93,25 @@ const loader = (core, ui) => `function load(){
  }
  retry.addEventListener('click',load);load();`;
 
+// 頁面名稱與說明：試算專案每月重新產生頁面時會變回舊名稱，每次部署都在這裡統一改成現在的名稱。要改名改這裡和 public/tools.json
+const NAME = 'Taiwan PASS 省錢玩台灣';
+const TITLE = `${NAME}：三天兩夜路線、自由配與台鐵三日券試算｜Michael 的台灣旅遊攻略`;
+const DESC = '用 Taiwan PASS 玩台灣：挑三天兩夜路線或自由配，馬上試算台鐵三日券划不划算，還能查台鐵班次、台灣好行與景點。';
+const INTRO = '挑三天兩夜路線，或用自由配排自己的行程，再試算 Taiwan PASS 划不划算；也能查台鐵班表、景點與台灣好行。';
+function rename(html) {
+  for (const [re, to] of [
+    [/<title>[^<]*<\/title>/, `<title>${TITLE}</title>`],
+    [/(<meta property="og:title" content=")[^"]*/, `$1${TITLE}`],
+    [/(<meta name="description" content=")[^"]*/, `$1${DESC}`],
+    [/(<meta property="og:description" content=")[^"]*/, `$1${DESC}`],
+    [/<h1>[^<]*<\/h1><p>[^<]*<\/p>/, `<h1>${NAME}</h1><p>${INTRO}</p>`],
+  ]) {
+    if (!re.test(html)) console.error(`⚠ Taiwan PASS 頁找不到名稱位置：${re}`);
+    html = html.replace(re, to);
+  }
+  return html;
+}
+
 function optimize(dir) {
   const htmlFile = path.join(dir, 'index.html');
   let html = fs.readFileSync(htmlFile, 'utf8');
@@ -110,8 +129,8 @@ function optimize(dir) {
   if (from < 0 || to < 0) throw new Error('找不到資料載入程式');
   html = html.slice(0, from) + loader(base + 'core.json', base + 'ui.js') + html.slice(to + endMark.length);
   html = patch(html, [["function disable(value){publicSections.forEach(", "function disable(value,only){(only||publicSections).forEach("]]);
-  // 試算專案每月重新產生頁面時，標題與手機選單高度會變回舊版，這裡補回來（已是新版就不變）
-  html = html.replaceAll('Taiwan PASS 彈性配套模型｜', 'Taiwan PASS 划算嗎？台鐵三日券試算與班次查詢｜').replace('<h1>Taiwan PASS 彈性配套模型', '<h1>Taiwan PASS 划算試算');
+  html = rename(html);
+  // 手機選單高度在重新產生後會變回舊版，這裡補回來（已是新版就不變）
   if (!html.includes('.hub,.hub:empty{')) html = html.replace('.hub:empty{display:none}', '.hub:empty{display:none}@media (max-width:650px){.hub,.hub:empty{display:block;box-sizing:border-box;min-height:53px;padding:4px 0}}');
   // 全部成功才寫檔
   const out = path.join(dir, base);
@@ -126,5 +145,5 @@ function optimize(dir) {
   return true;
 }
 
-module.exports = { optimize, split };
+module.exports = { optimize, split, rename };
 if (require.main === module) optimize(path.resolve(process.argv[2] || path.join(__dirname, 'public', 'taiwan-pass')));
