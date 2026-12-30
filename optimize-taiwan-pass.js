@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const applyPrices = require('./pass-prices.js');
 
 const DETAIL = ['description', 'traffic', 'hoursText', 'hours', 'hoursUpdated', 'feesText', 'fees', 'feesUpdated', 'website', 'phone', 'status', 'reservations'];
 
@@ -122,9 +123,11 @@ function optimize(dir) {
   const raw = fs.readFileSync(path.join(dir, dataRef), 'utf8');
   const files = split(JSON.parse(raw));
   // 檔名帶內容代碼：資料或這支程式一改，網址就換，不會讀到舊快取
-  const hash = crypto.createHash('sha256').update(raw).update(fs.readFileSync(__filename)).digest('hex').slice(0, 12);
+  const hash = crypto.createHash('sha256').update(raw).update(fs.readFileSync(__filename)).update(fs.readFileSync(path.join(__dirname, 'pass-prices.js'))).digest('hex').slice(0, 12);
   const base = `assets/d-${hash}/`;
-  const ui = patch(fs.readFileSync(path.join(dir, uiRef), 'utf8').replace(/\r\n/g, '\n'), uiPatches(base));
+  let rawUi = fs.readFileSync(path.join(dir, uiRef), 'utf8').replace(/\r\n/g, '\n');
+  [html, rawUi] = applyPrices(html, rawUi);
+  const ui = patch(rawUi, uiPatches(base));
   const from = html.indexOf('function load(){'), endMark = "retry.addEventListener('click',load);load();", to = html.indexOf(endMark, from);
   if (from < 0 || to < 0) throw new Error('找不到資料載入程式');
   html = html.slice(0, from) + loader(base + 'core.json', base + 'ui.js') + html.slice(to + endMark.length);
