@@ -144,8 +144,8 @@ module.exports = function mix(R, h) {
       (d < 2 && !v.empty ? '<p class="pr-stay">住：' + esc(name(x.night)) + (d && !x.legs.length ? '（續住，當天在附近玩）' : '') + '</p>' : '') + '</div>').join('') +
       '<div class="pr-pick spaced">' + extraSelect('scenic', '景區交通（任選 1 項）', places) + extraSelect('metro', '都會交通（任選 1 項）', places) + '</div>' +
       (v.empty ? '<p class="rule">先在第1天選一個地點，車次和費用就會自動帶出來。</p>' :
-        '<div class="mx-sum rule" role="status"><p>分開買共 <strong>' + money(v.total) + '</strong>：台鐵 ' + money(v.rail.reduce((a, b) => a + b, 0)) + v.extras.map((e) => '＋' + esc(e.name) + ' ' + money(e.price)).join('') + '</p><div class="pr-price">' + verdict('五折票 ' + money(R.prices.half), v.total - R.prices.half) + verdict('定價票 ' + money(R.prices.full), v.total - R.prices.full) + '</div>' +
-        (v.bad ? '<p class="warning">還有 ' + v.bad + ' 段要調整，調好後金額才準。</p>' : '') + '</div><ul class="pr-notes">' + notes(v).map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul><div class="row spaced"><button type="button" data-mix="use" data-type="half">用五折票帶入試算</button><button type="button" data-mix="use" data-type="full">用定價票帶入試算</button><button type="button" data-mix="clear">全部清除</button></div>');
+        '<div class="mx-sum rule" role="status"><p>分開買共 <strong>' + money(v.total) + '</strong>：台鐵 ' + money(v.rail.reduce((a, b) => a + b, 0)) + v.extras.map((e) => '＋' + esc(e.name) + ' ' + money(e.price)).join('') + '</p><div class="pr-price">' + verdict('定價票 ' + money(R.prices.full), v.total - R.prices.full) + verdict('已有五折票 ' + money(R.prices.half), v.total - R.prices.half) + '</div>' +
+        (v.bad ? '<p class="warning">還有 ' + v.bad + ' 段要調整，調好後金額才準。</p>' : '') + '</div><ul class="pr-notes">' + notes(v).map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul><div class="row spaced"><button type="button" data-mix="use" data-type="full">用定價票帶入試算</button><button type="button" data-mix="use" data-type="half">用五折票帶入試算</button><button type="button" data-mix="clear">全部清除</button></div>');
     if (sel) { const el = box.querySelector(sel); if (el) el.focus({ preventScroll: true }); }
   }
 

@@ -95,9 +95,9 @@ function client(R, mix) {
   const leg = (x) => '<li><time>' + (x.dep || '台鐵') + '</time><div><strong>' + esc(x.from) + ' → ' + esc(x.to) + (x.arr ? '　' + x.arr + ' 到' : '') + '</strong><small>' + (x.dep ? (x.local ? '區間車 ' : '自強號 ') + esc(x.no) + ' 次・' : x.no ? '原訂車次目前班表查不到，請改查其他班次・' : '區間車・') + '原價 ' + money(x.price) + '</small></div></li>';
   function card(r, date) {
     const rail = r.rail.reduce((a, b) => a + b, 0);
-    return '<article class="pr-card"><h3>' + esc(r.title) + '</h3><p class="helper">分開買共 ' + money(r.total) + '：台鐵 ' + money(rail) + r.extras.map((x) => '＋' + esc(x.name) + ' ' + money(x.price)).join('') + '</p><div class="pr-price">' + verdict('五折票 ' + money(R.prices.half), r.total - R.prices.half) + verdict('定價票 ' + money(R.prices.full), r.total - R.prices.full) + '</div><details data-route="' + esc(r.id) + '"><summary>看三天怎麼走</summary>' +
+    return '<article class="pr-card"><h3>' + esc(r.title) + '</h3><p class="helper">分開買共 ' + money(r.total) + '：台鐵 ' + money(rail) + r.extras.map((x) => '＋' + esc(x.name) + ' ' + money(x.price)).join('') + '</p><div class="pr-price">' + verdict('定價票 ' + money(R.prices.full), r.total - R.prices.full) + verdict('已有五折票 ' + money(R.prices.half), r.total - R.prices.half) + '</div><details data-route="' + esc(r.id) + '"><summary>看三天怎麼走</summary>' +
       r.days.map((d, i) => '<h4>第' + (i + 1) + '天' + (date ? ' ' + md(C.shift(date, i)) : '') + '｜' + esc(d.title) + '</h4><ul class="pr-plan">' + d.plan.map((x) => (Array.isArray(x) ? '<li><time>' + esc(x[0]) + '</time><div>' + esc(x[1]) + '</div></li>' : leg(x))).join('') + '</ul>' + (d.stay ? '<p class="pr-stay">住：' + esc(d.stay) + '</p>' : '')).join('') +
-      '<h4>出發前先處理</h4><ul class="pr-notes">' + notes(r, date).map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul><p><a href="/guides/posters/?p=' + esc(r.poster) + '">看這條路線的海報</a></p></details><div class="row spaced"><button type="button" data-use="half">用五折票帶入試算</button><button type="button" data-use="full">用定價票帶入試算</button><button type="button" data-edit>改成我的版本</button></div></article>';
+      '<h4>出發前先處理</h4><ul class="pr-notes">' + notes(r, date).map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul><p><a href="/guides/posters/?p=' + esc(r.poster) + '">看這條路線的海報</a></p></details><div class="row spaced"><button type="button" data-use="full">用定價票帶入試算</button><button type="button" data-use="half">用五折票帶入試算</button><button type="button" data-edit>改成我的版本</button></div></article>';
   }
   let shown = [];
   function render() {
@@ -111,8 +111,9 @@ function client(R, mix) {
     const set = (el, value) => { el.value = value; el.dispatchEvent(new Event('change', { bubbles: true })); };
     if (date) set($('journey-date'), date);
     set($('trip-days'), 3); set($('pass-count'), 1);
-    set($('pass-type'), type === 'half' ? String(R.prices.half) : 'custom');
-    if (type === 'full') set($('pass-price'), R.prices.full);
+    const price = String(type === 'half' ? R.prices.half : R.prices.full), known = [...$('pass-type').options].some((o) => o.value === price);
+    set($('pass-type'), known ? price : 'custom');
+    if (!known) set($('pass-price'), price);
     ['metro', 'scenic'].forEach((k) => {
       const x = r.extras.find((e) => e.kind === k), field = (key) => document.querySelector('#packs [data-index="0"] [data-key="' + key + '"]');
       set(field(k), x ? x.id : 'none');
