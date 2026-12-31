@@ -58,7 +58,7 @@ const html = `<!doctype html>
 </script>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="/home.css?v=2">
+<link rel="stylesheet" href="/home.css?v=3">
 </head>
 <body>
 <header class="hm-hero">
@@ -106,7 +106,7 @@ ${latest}
     <p>活動資料來自政府開放資料，每天台灣時間早上 5 點自動更新；交通與活動資訊以官方公告為準。</p>
   </div>
 </footer>
-<script src="/home-train.js?v=1" defer></script>
+<script src="/home-train.js?v=2" defer></script>
 <script src="/hub.js" defer></script>
 </body>
 </html>
