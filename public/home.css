@@ -28,15 +28,21 @@
 .tr-car a:focus-visible, .tr button:focus-visible { outline: 3px solid #10231f; outline-offset: -3px; }
 .tr-loco { position: absolute; right: calc(50% + var(--w) / 2 + var(--gap)); width: 300px; bottom: 0; padding-bottom: 28px; }
 .tr-loco svg { display: block; width: 100%; }
+/* 循環：home-train.js 把整列車前後各複製一份，車頭改成排在車廂之間 */
+.loop .tr-track { padding-left: 0; }
+.loop .tr-track::after { display: none; }
+.loop .tr-loco { position: relative; right: auto; flex: 0 0 300px; align-self: flex-end; margin-left: 120px; scroll-snap-align: center; }
+.loop .tr-tail::after { display: none; }
+@media (max-width: 899px) { .loop .tr-loco { flex-basis: min(62vw, 300px); margin-left: 46px; } }
 .tr-bogie { position: absolute; bottom: 4px; left: 11%; display: flex; gap: 9px; }
 .tr-bogie ~ .tr-bogie { left: auto; right: 11%; }
 .tr-bogie i { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(#737d83, #737d83) center / 4px 20px no-repeat, linear-gradient(#737d83, #737d83) center / 20px 4px no-repeat, #aab3b8; border: 4px solid #3b4247; transform: rotate(var(--roll, 0deg)); }
 .tr-rail { position: relative; height: 16px; margin-top: -4px; background: linear-gradient(#5b6368 4px, transparent 4px), repeating-linear-gradient(90deg, #8a6a4a 0 16px, #cfc4ae 16px 34px); }
 .tr-view { position: absolute; inset: 0 0 60px; }
-.tr-view i { position: absolute; left: 0; width: calc(100% + 420px); background-repeat: repeat-x; background-position: 0 100%; transform: translateX(calc(var(--p, 0) * var(--far))); }
-.tr-hill { --far: -90px; bottom: 122px; height: 160px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' width='1200' height='160'%3E%3Cpath d='M0 90L90 40L170 84L280 14L400 88L500 50L610 96L740 26L860 90L960 46L1060 88L1130 62L1200 90V160H0Z' fill='%23a9d3cb'/%3E%3Cpath d='M0 118Q120 74 260 110T520 112T800 104T1040 114T1200 118V160H0Z' fill='%2383bfae'/%3E%3C/svg%3E"); }
-.tr-sea { --far: -170px; bottom: 50px; height: 90px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 90' width='1200' height='90'%3E%3Cpath d='M760 16Q776-2 800 2Q826 6 838 12Q862 6 884 16Z' fill='%235f9f97'/%3E%3Cpath d='M0 16H1200V90H0Z' fill='%236fbfd2'/%3E%3Cpath d='M60 34H130M240 52H330M430 30H480M600 48H700M880 36H950M1040 56H1130' stroke='%23fff' stroke-width='3' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E"); }
-.tr-near { --far: -400px; bottom: 0; height: 70px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 70' width='1200' height='70'%3E%3Cpath d='M0 40Q100 10 220 34T460 30T700 38T940 26T1200 40V70H0Z' fill='%237dba62'/%3E%3Cpath d='M0 54Q150 36 300 52T620 50T920 48T1200 54V70H0Z' fill='%235fa24d'/%3E%3C/svg%3E"); }
+.tr-view i { position: absolute; left: 0; width: calc(100% + 1200px); background-repeat: repeat-x; background-position: 0 100%; transform: translateX(var(--far, 0)); }
+.tr-hill { --far: var(--hill, 0); bottom: 122px; height: 160px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' width='1200' height='160'%3E%3Cpath d='M0 90L90 40L170 84L280 14L400 88L500 50L610 96L740 26L860 90L960 46L1060 88L1130 62L1200 90V160H0Z' fill='%23a9d3cb'/%3E%3Cpath d='M0 118Q120 74 260 110T520 112T800 104T1040 114T1200 118V160H0Z' fill='%2383bfae'/%3E%3C/svg%3E"); }
+.tr-sea { --far: var(--sea, 0); bottom: 50px; height: 90px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 90' width='1200' height='90'%3E%3Cpath d='M760 16Q776-2 800 2Q826 6 838 12Q862 6 884 16Z' fill='%235f9f97'/%3E%3Cpath d='M0 16H1200V90H0Z' fill='%236fbfd2'/%3E%3Cpath d='M60 34H130M240 52H330M430 30H480M600 48H700M880 36H950M1040 56H1130' stroke='%23fff' stroke-width='3' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E"); }
+.tr-near { --far: var(--near, 0); bottom: 0; height: 70px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 70' width='1200' height='70'%3E%3Cpath d='M0 40Q100 10 220 34T460 30T700 38T940 26T1200 40V70H0Z' fill='%237dba62'/%3E%3Cpath d='M0 54Q150 36 300 52T620 50T920 48T1200 54V70H0Z' fill='%235fa24d'/%3E%3C/svg%3E"); }
 .tr-line { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--line); }
 .tr-stops { list-style: none; margin: 0; padding: 0; display: flex; flex: 0 1 980px; overflow-x: auto; scrollbar-width: none; }
 .tr-stops::-webkit-scrollbar { display: none; }
@@ -54,7 +60,7 @@
 .tr-play.off span { width: 0; height: 0; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent currentColor; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tr-track { animation: tr-in 1.9s cubic-bezier(.12, .7, .2, 1) both; }
+  .tr-scroll { animation: tr-in 1.9s cubic-bezier(.12, .7, .2, 1) both; }
   .tr-in .tr-bogie i { animation: tr-roll 1.9s cubic-bezier(.12, .7, .2, 1) both; }
   .on .s-rise { animation: s-rise 3.6s ease-in-out infinite alternate; }
   .on .s-b { animation-delay: -1.2s; } .on .s-c { animation-delay: -2.4s; }
