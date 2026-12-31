@@ -30,6 +30,8 @@
 
 首頁最上方的火車也是由 `public/tools.json` 產生，一個專區一節車廂，新增專區會自動多一節。車廂顏色與窗景插畫在 `home-scenes.js`（沒畫的會先用圖示代替），動畫與操作在 `public/home-train.js`，樣式在 `public/home.css`。改了後兩個檔，請把 `build-home.js` 裡的 `?v=` 數字加一，訪客才會立刻拿到新版。
 
+分享首頁到臉書、LINE 時的封面圖是 `public/home-cover.png`，要換圖就改 `build-cover.js` 再執行 `node build-cover.js`（需要 playwright，不在每日流程內）。換圖時請用新檔名，並保留舊的 `og.png`、`home-cover.png`：已分享的舊貼文仍會抓舊圖，刪掉會變空白。
+
 ### 鐵道與不開車旅遊攻略（/guides/）
 
 從舊站 [taiwan-travel-guide](https://github.com/michro1313-LCY/taiwan-travel-guide) 搬來的 17 篇走讀攻略。內容在 `data/guides.json`，海報圖在 `public/guides/img/`。新增或修改攻略後執行 `node build-guides.js`，會重新產生 `public/guides/` 的清單頁和每篇攻略頁（`rail: true` 的攻略會出現在「鐵道車站」分類）。每天的自動部署也會重跑一次。
