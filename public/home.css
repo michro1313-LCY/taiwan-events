@@ -38,8 +38,9 @@
 .tr-sea { --far: -170px; bottom: 50px; height: 90px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 90' width='1200' height='90'%3E%3Cpath d='M760 16Q776-2 800 2Q826 6 838 12Q862 6 884 16Z' fill='%235f9f97'/%3E%3Cpath d='M0 16H1200V90H0Z' fill='%236fbfd2'/%3E%3Cpath d='M60 34H130M240 52H330M430 30H480M600 48H700M880 36H950M1040 56H1130' stroke='%23fff' stroke-width='3' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E"); }
 .tr-near { --far: -400px; bottom: 0; height: 70px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 70' width='1200' height='70'%3E%3Cpath d='M0 40Q100 10 220 34T460 30T700 38T940 26T1200 40V70H0Z' fill='%237dba62'/%3E%3Cpath d='M0 54Q150 36 300 52T620 50T920 48T1200 54V70H0Z' fill='%235fa24d'/%3E%3C/svg%3E"); }
 .tr-line { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--line); }
-.tr-stops { list-style: none; margin: 0; padding: 0; display: flex; flex: 0 1 980px; }
-.tr-stops li { flex: 1; position: relative; }
+.tr-stops { list-style: none; margin: 0; padding: 0; display: flex; flex: 0 1 980px; overflow-x: auto; scrollbar-width: none; }
+.tr-stops::-webkit-scrollbar { display: none; }
+.tr-stops li { flex: 1 0 84px; position: relative; }
 .tr-stops li + li::before { content: ""; position: absolute; top: 20px; right: 50%; width: 100%; height: 4px; background: #b9d8d4; pointer-events: none; }
 .tr-stops button { position: relative; z-index: 1; width: 100%; min-height: 44px; padding: 3px 0; border: 0; background: none; font: inherit; color: var(--mute); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .tr-dot { width: 38px; height: 38px; display: grid; place-items: center; font-size: 19px; line-height: 1; border-radius: 50%; background: #fff; border: 3px solid #b9d8d4; transition: background .25s, border-color .25s; }
@@ -95,9 +96,10 @@
 .hm-pc img { width: 100%; height: auto; display: block; aspect-ratio: 9 / 13; object-fit: cover; object-position: top; }
 .hm-pc span { display: block; padding: 6px 8px 8px; line-height: 1.4; }
 @media (min-width: 900px) { .tr-view { bottom: 93px; } }
-@media (max-width: 899px) { .tr-name { display: none; } .tr-stops { flex-basis: 480px; } }
+@media (max-width: 899px) { .tr-name { display: none; } .tr-stops li { flex-basis: 44px; } .tr-stops { flex-basis: 480px; } }
 @media (max-width: 650px) {
   .hm-in { gap: 12px; flex-wrap: wrap; padding-top: 16px; } .hm-av { width: 68px; height: 68px; border-width: 3px; } .hm-in > div { flex: 1; }
   .hm-btn.fb { display: none; }
+  .tr-stops li { flex-basis: 36px; }
   .tr-line { padding: 8px 6px; gap: 2px; } .tr-ctl[data-go] { display: none; } .tr-dot { width: 34px; height: 34px; font-size: 17px; border-width: 2px; }
 }

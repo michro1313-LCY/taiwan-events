@@ -24,6 +24,9 @@
     cur = i;
     cars.forEach((c, n) => c.classList.toggle('on', n === i));
     stops.forEach((b, n) => (n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+    // 主題多到一排放不下時，讓目前這一站保持在畫面內
+    const line = stops[i].closest('ol'), li = stops[i].parentElement;
+    line.scrollTo({ left: li.offsetLeft - line.offsetLeft - (line.clientWidth - li.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
   }
   function halt() { cancelAnimationFrame(raf); raf = 0; view.classList.remove('auto'); }
   function go(i) {
