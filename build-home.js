@@ -47,9 +47,10 @@ const html = `<!doctype html>
 <meta property="og:title" content="${TITLE}">
 <meta property="og:description" content="${h(DESC)}">
 <meta property="og:url" content="${SITE_URL}/">
-<meta property="og:image" content="${SITE_URL}/og.png">
+<meta property="og:image" content="${SITE_URL}/home-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="搭火車，玩遍台灣：首頁主題列車載著活動快查、Taiwan PASS 與市場美食">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
 <script>
